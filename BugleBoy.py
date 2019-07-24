@@ -1,6 +1,7 @@
 from guizero import App, Window, Text, Box, PushButton, TextBox, Combo
 from time import localtime, strftime
-import vlc 
+import vlc
+from sys import platform
 
 # Functions
 def current_time(type = "normal"):
@@ -134,5 +135,6 @@ for name in sounds:
 Text(options_box, text=instructions, size=14,height=10,width="fill")
 
 app.repeat(timer_interval, check_time)
-#app.set_full_screen()
+if (platform == "linux"):
+	app.set_full_screen()
 app.display()
