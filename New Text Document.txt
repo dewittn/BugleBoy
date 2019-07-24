@@ -1,5 +1,5 @@
 ' Modify Bugle Schedule here
-Reveille = "7:00:00 PM"
+Reveille = "7:00:00 AM"
 MorningCalltoFlag = "7:40:00 AM"
 StartFirstPeriod = "9:00:00 AM"
 EndFirstPeriod = "9:50:00 AM"
@@ -22,130 +22,158 @@ TapsFreshmen = "9:00:00 PM"
 TapsJuniors = "9:30:00 PM"
 TapsSeniors = "10:00:00 PM"
 
-'DO NOT MODIFY CODE AFTER THIS LINE!!
-TextWindow.ForegroundColor = "Green"
-TextWindow.writeline("                      C A M P   F R A N K  A.  D A Y") 
-TextWindow.ForegroundColor = "Gray"
-TextWindow.WriteLine("                           B U G L E   C A L L S")
-TextWindow.ForegroundColor = "Red"
-TextWindow.WriteLine(" ")
-TextWindow.WriteLine("Reveille              " + Reveille)
-TextWindow.WriteLine ("Call to Flag          " + MorningCalltoFlag)
-TextWindow.WriteLine("Start First Period    " + StartFirstPeriod)
-TextWindow.WriteLine("End First Period      " + EndFirstPeriod)
-TextWindow.WriteLine("Start Second Period  " + StartSecondPeriod) 
-TextWindow.WriteLine("End Second Period    " + EndSecondPeriod)
-TextWindow.WriteLine("Start Third Period   " + StartThirdPeriod)
-TextWindow.WriteLine("End Third Period     " + EndThirdPeriod)
-TextWindow.WriteLine("Call to Lunch        " + CallToLunch)
-TextWindow.WriteLine("Rest Hour             " + RestHour)
-TextWindow.WriteLine("Start Fourth Period   " + StartFourthPeriod)
-TextWindow.WriteLine("End Fourth Period     " + EndFourthPeriod)
-TextWindow.WriteLine("Start Fifth Period    " + StartFifthPeriod)
-TextWindow.WriteLine("End Fifth Period      " + EndFifthPeriod)
-TextWindow.WriteLine("Start Sixth Period    " + StartSixthPeriod)
-TextWindow.WriteLine("End Sixth Period      " + EndSixthPeriod)
-TextWindow.WriteLine("Call to Flag          " + EveningCallToFlag)
-TextWindow.WriteLine("Evening Activity      " + EveningActivity)
-Textwindow.writeline("Call to Quarters      " + CallToQuarters)
-TextWindow.WriteLine("Taps Freshmen         " + TapsFreshmen)
-TextWindow.WriteLine("Taps Juniors          " + TapsJuniors)
-TextWindow.WriteLine("Taps Seniors         " + TapsSeniors) 
-TextWindow.ForegroundColor = "White"
-TextWindow.WriteLine("The time started is " + Clock.Time)
+' Modify File Locations Here
+ReveilleFile = "C:\bugle\Reveille.mp3"
+MessCallFile = "C:\bugle\MessCall.mp3"
+RecallFile = "C:\bugle\Recall.mp3"
+FirstCallFile = "C:\bugle\FirstCall.mp3"
+AssemblyFile = "C:\bugle\Assembly.mp3"
+QuartersFile = "C:\bugle\CallToQuarters.mp3"
+TapsFile = "C:\bugle\Taps.mp3"
 
+
+'DO NOT MODIFY CODE AFTER THIS LINE!!
+PrintSchedule()
 Timer.Interval = 1000
 Timer.Tick = CheckTime
 
+Sub PrintSchedule
+  TextWindow.Clear()
+  TextWindow.ForegroundColor = "Green"
+  TextWindow.writeline("                      C A M P   F R A N K  A.  D A Y") 
+  TextWindow.ForegroundColor = "Gray"
+  TextWindow.WriteLine("                           B U G L E   C A L L S")
+  TextWindow.ForegroundColor = "Red"
+  TextWindow.WriteLine(" ")
+  TextWindow.WriteLine("Reveille              " + Reveille)
+  TextWindow.WriteLine ("Call to Flag          " + MorningCalltoFlag)
+  TextWindow.WriteLine("Start First Period    " + StartFirstPeriod)
+  TextWindow.WriteLine("End First Period      " + EndFirstPeriod)
+  TextWindow.WriteLine("Start Second Period  " + StartSecondPeriod) 
+  TextWindow.WriteLine("End Second Period    " + EndSecondPeriod)
+  TextWindow.WriteLine("Start Third Period   " + StartThirdPeriod)
+  TextWindow.WriteLine("End Third Period     " + EndThirdPeriod)
+  TextWindow.WriteLine("Call to Lunch        " + CallToLunch)
+  TextWindow.WriteLine("Rest Hour             " + RestHour)
+  TextWindow.WriteLine("Start Fourth Period   " + StartFourthPeriod)
+  TextWindow.WriteLine("End Fourth Period     " + EndFourthPeriod)
+  TextWindow.WriteLine("Start Fifth Period    " + StartFifthPeriod)
+  TextWindow.WriteLine("End Fifth Period      " + EndFifthPeriod)
+  TextWindow.WriteLine("Start Sixth Period    " + StartSixthPeriod)
+  TextWindow.WriteLine("End Sixth Period      " + EndSixthPeriod)
+  TextWindow.WriteLine("Call to Flag          " + EveningCallToFlag)
+  TextWindow.WriteLine("Evening Activity      " + EveningActivity)
+  Textwindow.writeline("Call to Quarters      " + CallToQuarters)
+  TextWindow.WriteLine("Taps Freshmen         " + TapsFreshmen)
+  TextWindow.WriteLine("Taps Juniors          " + TapsJuniors)
+  TextWindow.WriteLine("Taps Seniors         " + TapsSeniors) 
+  TextWindow.ForegroundColor = "White"
+  TextWindow.WriteLine("The current time is: " + Clock.Time)
+EndSub
+
 Sub CheckTime
+    PrintSchedule()
     CurrentTime = Clock.Time
-    TextWindow.WriteLine("The time is " + CurrentTime)
+    'TextWindow.WriteLine("The time is " + CurrentTime)
     If (CurrentTime = Reveille)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayReveille()
     EndIf
     If (CurrentTime = MorningCalltoFlag) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayFirstCall()
     EndIf
     If (CurrentTime = StartFirstPeriod)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf
     If (CurrentTime = EndFirstPeriod) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayRecall()
     EndIf
     If (CurrentTime = StartSecondPeriod)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf
     If (CurrentTime = EndSecondPeriod) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayRecall()
     EndIf
     If (CurrentTime = StartThirdPeriod)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf
     If (CurrentTime = EndThirdPeriod) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayRecall()
     EndIf
     If (CurrentTime = CallToLunch)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayMessCall()
     EndIf
     If (CurrentTime = RestHour) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayQuarters()
     EndIf 
     If (CurrentTime = StartFourthPeriod)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf
     If (CurrentTime = EndFourthPeriod) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayRecall()
     EndIf
     If (CurrentTime = StartFifthPeriod)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf
     If (CurrentTime = EndFifthPeriod) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayRecall()
     EndIf 
     If (CurrentTime = StartSixthPeriod)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf
     If (CurrentTime = EndSixthPeriod) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayRecall()
     EndIf 
     If (CurrentTime = EveningCallToFlag)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayFirstCall()
     EndIf
     If (CurrentTime = EveningActivity) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayAssembly()
     EndIf 
     If (CurrentTime = CallToQuarters)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayQuarters()
     EndIf
     If (CurrentTime = TapsFreshmen) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayTaps()
     EndIf 
     If (CurrentTime = TapsJuniors)  Then
-       'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayTaps()
     EndIf
     If (CurrentTime = TapsSeniors) Then
-        'Sound.Play()
-        TextWindow.WriteLine("Bugle!!")
+      PlayTaps()
     EndIf
+EndSub
+
+Sub PlayTaps
+  Sound.Play (TapsFile)
+  'TextWindow.WriteLine("Bugle!!")
+EndSub
+
+Sub PlayQuarters
+  Sound.Play (QuartersFile)
+  'TextWindow.WriteLine("Bugle!!")
+EndSub
+
+Sub PlayAssembly
+  Sound.Play (AssemblyFile)
+  'TextWindow.WriteLine("Bugle!!")  
+EndSub
+
+Sub PlayFirstCall
+  Sound.Play (FirstCallFile)
+  'TextWindow.WriteLine("Bugle!!")
+EndSub
+
+Sub PlayRecall
+  Sound.Play (RecallFile)
+  'TextWindow.WriteLine("Bugle!!")
+EndSub
+
+Sub PlayMessCall
+  Sound.Play  (MessCallFile) 
+  'TextWindow.WriteLine("Bugle!!")
+EndSub
+
+Sub PlayReveille
+  Sound.Play (ReveilleFile)
+  'TextWindow.WriteLine("Bugle!!")
 EndSub
