@@ -1,48 +1,57 @@
 from guizero import App, Window, Text, Box, PushButton, TextBox, Combo
 from time import localtime, strftime
-import vlc
+from vlc import MediaPlayer
 from sys import platform
 
 # Functions
+## Converts localtime() to a readable string based on which time format is selected
 def current_time(type = "normal"):
 	return strftime(time_formats.get(type), localtime())
 
-def do_nothing():
-    return 0
-
+## Updates the clock and runs a bugle check at the start of each minute
 def check_time():
 	clock.value = "Current Time: " + current_time("full")
 	if (current_time("seconds") == "00"):
 		if (stop_button.enabled):
 			bugle_check()
-			
+
+## Checks to see if the current time matches one of the times listed in bugle calls
 def bugle_check():
 	last_checked.value = "Last Checked: " + current_time()
 	bugle_call = bugle_calls.get(current_time(),False)
 	if bugle_call:
 		play_sound(bugle_call)
 
+## Play sounds using VLC player
 def play_sound(name):
-	player = vlc.MediaPlayer(sounds.get(name))
+	player = MediaPlayer(sounds.get(name))
 	player.play()
-#	app.info("Playing Sound","Playing Sound: " + name)
-	
+	#app.info("Playing Sound","Playing Sound: " + name)
+
+## Returns the Description and Time for the schedule
 def label_text(array):
 	return array[0] + array[1]
 
+## Returns just the bugle will be played
 def get_time(array):
 	return array[1]
-	
+
+## Disables the last_checked Texbox which turns off the bugle calls.
+def stop():
+    start_button.enable()
+    stop_button.disable()
+    last_checked.disable()
+
+## Enables the last_checked Texbox which turns on the bugle calls.
 def start():
     start_button.disable()
     stop_button.enable()
     last_checked.enable()
 
-def stop():
-    start_button.enable()
-    stop_button.disable()
-    last_checked.disable()
-    
+# This does nothing
+def do_nothing():
+    return 0
+  
 	
 # Variables
 version = "1.0"
@@ -53,6 +62,12 @@ timer_interval = timer_seconds * 1000
 
 ## Bugle Settings
 bugle_calls = { } # Leave this blank
+## This is an array[] of "Tuples()." 
+## A Tuple is a collection which is ordered and unchangeable. Allows duplicate members.
+## Each Tuple represents a timed bugle call
+## Format for each Tuple is: ( Description, Time, Sound )
+## This order is very important and changing it will break the progam.
+## Tuples can be added or removed
 bugle_data = [
 	("Reveille: ", "07:02 AM", "Reveille"),
 	("Call to Flag: ", "07:40 AM", "FirstCall"),
@@ -91,39 +106,50 @@ sounds = {
 	"Taps"     : path_prefix + "Taps.mp3"
 }
 
+## Time formats to be used with strftime()
+## More information about how this works at http://strftime.org
 time_formats = {
 	"normal"  : "%I:%M %p",
 	"full"    : "%I:%M:%S %p",
 	"seconds" : "%S"
 }
 
-instructions = "There are the app instructions\n" \
+## Intructions to be displayed at the bottom of the app
+## Currently not in use
+instructions = "These are the app instructions\n" \
 			 + "that will be displayed at the\n bottom of the app,\n below the options buttons."
 
 # App Layout
+## Tittle and welcome boxes
 app = App(title="BugleBoy " + version, width=600, height=800)
 title_box = Box(app, width="fill", align="top", border=True)
 message = Text(title_box, text="Welcome to BugleBoy " + version, height=2, size=18)
 
+## Time boxes
 time_box = Box(app, width="fill",layout="grid", border=True)
 clock = Text(time_box, text="Current Time: " + current_time(),grid=[0,0], width="50", align="left")
 last_checked = Text(time_box, text="Last Checked: ",grid=[1,0], width="50", align="right")
 
+## Schedule Box on the left side of the app
 schedule = Box(app, height="fill", width="fill", align="left", border=True)
 Text(schedule, text="Bugle Schedule", size=14, height=2)
 i = 0
+## Loops through each Tuple in the bugle_data array 
+## It creates a Dictionray of bugle times and sounds to play which is used by the bugle_check() function
+## Also creates text boxes that display the Description and Time of each call on screen
 for bugle in bugle_data:
 	bugle_calls.update({bugle[1] : bugle[2]})
 	Text(schedule, text=label_text(bugle), grid=[0,i],color="red")
 	i += 1
 
+## Options Box on right ride of the app
 options_box = Box(app, height="fill" , border=True, align="right")
 Text(options_box, text="Options", size=14,height=2,align="top")
 buttons_box = Box(options_box, height="fill" , border=True, layout="grid")
 start_button = PushButton(buttons_box, width=10, command=start, text="Bugles On", grid=[0,0], enabled=False)
 stop_button = PushButton(buttons_box, width=10, command=stop, text="Bugles Off", grid=[1,0])
 
-# Auto Generate Buttons to play individual sounds
+## Auto Generate Buttons to play individual sounds
 row = 0
 colum = 1
 for name in sounds:
@@ -132,9 +158,15 @@ for name in sounds:
 	if row > 1:
 		row = 0
 		colum += 1
-Text(options_box, text=instructions, size=14,height=10,width="fill")
 
+## Instructins Box, Uncomment to display.
+#Text(options_box, text=instructions, size=14,height=10,width="fill")
+
+# App settings
+## Sets a 1 second timer to update the clock and check for bugle calls
 app.repeat(timer_interval, check_time)
+## Run app in full screen if it's running on a raspberry pi
 if (platform == "linux"):
 	app.set_full_screen()
+## Start app!
 app.display()
