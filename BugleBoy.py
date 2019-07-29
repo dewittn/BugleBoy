@@ -140,7 +140,7 @@ i = 0
 ## Also creates text boxes that display the Description and Time of each call on screen
 for bugle in bugle_data:
 	bugle_calls.update({bugle[1] : bugle[2]})
-	Text(schedule, text=label_text(bugle), grid=[0,i],color="red",size=8)
+	Text(schedule, text=label_text(bugle), grid=[0,i],color="red",size=10)
 	i += 1
 
 ## Options Box on right ride of the app
