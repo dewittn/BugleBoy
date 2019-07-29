@@ -121,7 +121,7 @@ instructions = "These are the app instructions\n" \
 
 # App Layout
 ## Tittle and welcome boxes
-app = App(title="BugleBoy " + version, width=600, height=800)
+app = App(title="BugleBoy " + version, width=800, height=480)
 title_box = Box(app, width="fill", align="top", border=True)
 message = Text(title_box, text="Welcome to BugleBoy " + version, height=2, size=18)
 
@@ -132,14 +132,14 @@ last_checked = Text(time_box, text="Last Checked: ",grid=[1,0], width="50", alig
 
 ## Schedule Box on the left side of the app
 schedule = Box(app, height="fill", width="fill", align="left", border=True)
-Text(schedule, text="Bugle Schedule", size=14, height=2)
+Text(schedule, text="Bugle Schedule", size=12, height=2)
 i = 0
 ## Loops through each Tuple in the bugle_data array 
 ## It creates a Dictionray of bugle times and sounds to play which is used by the bugle_check() function
 ## Also creates text boxes that display the Description and Time of each call on screen
 for bugle in bugle_data:
 	bugle_calls.update({bugle[1] : bugle[2]})
-	Text(schedule, text=label_text(bugle), grid=[0,i],color="red")
+	Text(schedule, text=label_text(bugle), grid=[0,i],color="red",size=9)
 	i += 1
 
 ## Options Box on right ride of the app
