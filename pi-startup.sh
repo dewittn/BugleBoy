@@ -6,4 +6,5 @@
 PATH="/home/pi/Desktop/BugleBoy/"
 
 cd $PATH
+/usr/bin/git pull
 /usr/bin/python3 $PATH/BugleBoy.py
