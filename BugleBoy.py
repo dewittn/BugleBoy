@@ -123,7 +123,7 @@ instructions = "These are the app instructions\n" \
 ## Tittle and welcome boxes
 app = App(title="BugleBoy " + version, width=800, height=480)
 title_box = Box(app, width="fill", align="top", border=True)
-message = Text(title_box, text="Welcome to BugleBoy " + version, height=2, size=18)
+message = Text(title_box, text="Welcome to BugleBoy " + version, height=1, size=12)
 
 ## Time boxes
 time_box = Box(app, width="fill",layout="grid", border=True)
@@ -144,7 +144,7 @@ for bugle in bugle_data:
 
 ## Options Box on right ride of the app
 options_box = Box(app, height="fill" , border=True, align="right")
-Text(options_box, text="Options", size=14,height=2,align="top")
+Text(options_box, text="Options", size=12,height=2,align="top")
 buttons_box = Box(options_box, height="fill" , border=True, layout="grid")
 start_button = PushButton(buttons_box, width=10, command=start, text="Bugles On", grid=[0,0], enabled=False)
 stop_button = PushButton(buttons_box, width=10, command=stop, text="Bugles Off", grid=[1,0])
