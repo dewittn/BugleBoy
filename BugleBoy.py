@@ -127,7 +127,7 @@ title_box = Box(app, width="fill", align="top", border=True)
 
 ## Time boxes
 time_box = Box(app, width="fill",layout="grid", border=True)
-message = Text(time_box, text="Welcome to BugleBoy " + version, height=1, size=20, width="30" ,grid=[1,0])
+message = Text(time_box, text="Welcome to BugleBoy " + version, width="30" ,grid=[1,0])
 clock = Text(time_box, text="Current Time: " + current_time(),grid=[2,0], width="30", align="left")
 last_checked = Text(time_box, text="Last Checked: ",grid=[3,0], width="20", align="right")
 
