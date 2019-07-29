@@ -128,7 +128,7 @@ title_box = Box(app, width="fill", align="top", border=True)
 ## Time boxes
 time_box = Box(app, width="fill",layout="grid", border=True)
 message = Text(time_box, text="Welcome to BugleBoy " + version, height=1, size=12, width="30" ,grid=[1,0])
-clock = Text(time_box, text="Current Time: " + current_time(),grid=[2,0], width="20", align="left")
+clock = Text(time_box, text="Current Time: " + current_time(),grid=[2,0], width="25", align="left")
 last_checked = Text(time_box, text="Last Checked: ",grid=[3,0], width="20", align="right")
 
 ## Schedule Box on the left side of the app
@@ -140,7 +140,7 @@ i = 0
 ## Also creates text boxes that display the Description and Time of each call on screen
 for bugle in bugle_data:
 	bugle_calls.update({bugle[1] : bugle[2]})
-	Text(schedule, text=label_text(bugle), grid=[0,i],color="red",size=10)
+	Text(schedule, text=label_text(bugle), grid=[0,i],color="red",size=9)
 	i += 1
 
 ## Options Box on right ride of the app
