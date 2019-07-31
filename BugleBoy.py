@@ -174,6 +174,10 @@ for name in sounds:
 		row = 0
 		colum += 1
 
+## Adds extra spacer button if there is an odd number of buttons in the grid
+if row == 1:
+	spacer_3 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[row,colum], enabled=False)
+	
 ## Instructins Box, Uncomment to display.
 #Text(options_box, text=instructions, size=14,height=10,width="fill")
 power_off = PushButton(options_box, width=10, command=shutdown, text="Power off")
