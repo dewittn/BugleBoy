@@ -1,7 +1,8 @@
 from guizero import App, Window, Text, Box, PushButton, TextBox, Combo
 from time import localtime, strftime
 from vlc import MediaPlayer
-from sys import platform, argv
+from sys import argv
+from os import system
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -38,7 +39,6 @@ def get_time(array):
 
 ## Disables the last_checked Texbox which turns off the bugle calls.
 def stop():
-    app.info("Number of args","Number of args: " + full_screen)
     start_button.enable()
     stop_button.disable()
     last_checked.disable()
@@ -48,6 +48,10 @@ def start():
     start_button.disable()
     stop_button.enable()
     last_checked.enable()
+
+def shutdown():
+	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
+		system("shutdown -h now")
 
 # This does nothing
 def do_nothing():
@@ -157,10 +161,12 @@ Text(options_box, text="Options", size=12,height=2,align="top")
 buttons_box = Box(options_box, height="fill" , border=True, layout="grid")
 start_button = PushButton(buttons_box, width=10, command=start, text="Bugles On", grid=[0,0], enabled=False)
 stop_button = PushButton(buttons_box, width=10, command=stop, text="Bugles Off", grid=[1,0])
+spacer_1 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[0,1], enabled=False)
+spacer_2 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[1,1], enabled=False)
 
 ## Auto Generate Buttons to play individual sounds
 row = 0
-colum = 1
+colum = 2
 for name in sounds:
 	PushButton(buttons_box, width=10, text="Play "+name, grid=[row,colum]).update_command(play_sound,[name])
 	row += 1
@@ -170,6 +176,7 @@ for name in sounds:
 
 ## Instructins Box, Uncomment to display.
 #Text(options_box, text=instructions, size=14,height=10,width="fill")
+power_off = PushButton(options_box, width=10, command=shutdown, text="Power off")
 
 # App settings
 ## Sets a 1 second timer to update the clock and check for bugle calls
