@@ -51,7 +51,7 @@ def start():
 
 def shutdown():
 	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
-		system("shutdown -h now")
+		system("/sbin/shutdown -h now")
 
 # This does nothing
 def do_nothing():
