@@ -3,7 +3,7 @@ from time import localtime, strftime
 from vlc import MediaPlayer
 from sys import argv
 from os import system
-from git import cmd
+#from git import cmd
 import urllib.request
 
 # Functions
@@ -54,21 +54,21 @@ def start():
     last_checked.enable()
 
 # Test comment
-def git_update():
-	if internet_on():
-		g = cmd.Git(script_path)
-		msg = g.pull()
-		if msg != "Already up to date.":
-			system("/sbin/shutdown -r now")
-		chcek_for_update = False
+#def git_update():
+#	if internet_on():
+#		g = cmd.Git(script_path)
+#		msg = g.pull()
+#		if msg != "Already up to date.":
+#			system("/sbin/shutdown -r now")
+#		chcek_for_update = False
 	
-def internet_on():
-	req = urllib.request.Request('http://www.google.com/')
-	try:
-		urllib.request.urlopen(req)
-		return True
-	except urllib.error.URLError as e:
-		return False
+#def internet_on():
+#	req = urllib.request.Request('http://www.google.com/')
+#	try:
+#		urllib.request.urlopen(req)
+#		return True
+#	except urllib.error.URLError as e:
+#		return False
 
 def shutdown():
 	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
@@ -80,7 +80,7 @@ def do_nothing():
 
 # Variables
 version = "1.0"
-chcek_for_update = True
+chcek_for_update = False
 script_path = "/home/pi/Desktop/BugleBoy/"
 
 ## Timer Settings
@@ -199,7 +199,7 @@ for name in sounds:
 
 ## Adds extra spacer button if there is an odd number of buttons in the grid
 if row == 1:
-	spacer_3 = PushButton(buttons_box, width=10, command=git_update, text="", grid=[row,colum], enabled=True)
+	spacer_3 = PushButton(buttons_box, width=10, command=git_update, text="", grid=[row,colum], enabled=False)
 	
 ## Instructins Box, Uncomment to display.
 #Text(options_box, text=instructions, size=14,height=10,width="fill")
