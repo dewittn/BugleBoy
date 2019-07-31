@@ -1,7 +1,7 @@
 from guizero import App, Window, Text, Box, PushButton, TextBox, Combo
 from time import localtime, strftime
 from vlc import MediaPlayer
-from sys import platform
+from sys import platform, argv
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -38,6 +38,7 @@ def get_time(array):
 
 ## Disables the last_checked Texbox which turns off the bugle calls.
 def stop():
+    app.info("Number of args","Number of args: " + full_screen)
     start_button.enable()
     stop_button.disable()
     last_checked.disable()
@@ -51,8 +52,7 @@ def start():
 # This does nothing
 def do_nothing():
     return 0
-  
-	
+
 # Variables
 version = "1.0"
 
@@ -119,6 +119,14 @@ time_formats = {
 instructions = "These are the app instructions\n" \
 			 + "that will be displayed at the\n bottom of the app,\n below the options buttons."
 
+## This checks for any command line arguments
+## TO run the app in full screen pass "full" as an argument to the script
+## Like this: python3 ./BugleBoy.py full
+if len(argv) > 1:
+	full_screen = argv[1]
+else:
+	full_screen = ""
+
 # App Layout
 ## Tittle and welcome boxes
 app = App(title="BugleBoy " + version, width=800, height=480)
@@ -167,7 +175,7 @@ for name in sounds:
 ## Sets a 1 second timer to update the clock and check for bugle calls
 app.repeat(timer_interval, check_time)
 ## Run app in full screen if it's running on a raspberry pi
-if (platform == "linux"):
+if ( full_screen == "full"):
 	app.set_full_screen()
 ## Start app!
 app.display()
