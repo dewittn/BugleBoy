@@ -3,8 +3,6 @@ from time import localtime, strftime
 from vlc import MediaPlayer
 from sys import argv
 from os import system
-#from git import cmd
-import urllib.request
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -52,23 +50,6 @@ def start():
     start_button.disable()
     stop_button.enable()
     last_checked.enable()
-
-# Test comment
-#def git_update():
-#	if internet_on():
-#		g = cmd.Git(script_path)
-#		msg = g.pull()
-#		if msg != "Already up to date.":
-#			system("/sbin/shutdown -r now")
-#		chcek_for_update = False
-	
-#def internet_on():
-#	req = urllib.request.Request('http://www.google.com/')
-#	try:
-#		urllib.request.urlopen(req)
-#		return True
-#	except urllib.error.URLError as e:
-#		return False
 
 def shutdown():
 	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
