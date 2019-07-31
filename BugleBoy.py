@@ -199,7 +199,7 @@ for name in sounds:
 
 ## Adds extra spacer button if there is an odd number of buttons in the grid
 if row == 1:
-	spacer_3 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[row,colum], enabled=False)
+	spacer_3 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[row,colum], enabled=True)
 	
 ## Instructins Box, Uncomment to display.
 #Text(options_box, text=instructions, size=14,height=10,width="fill")
