@@ -53,6 +53,7 @@ def start():
     stop_button.enable()
     last_checked.enable()
 
+# Test comment
 def git_update():
 	if internet_on():
 		g = cmd.Git(script_path)
