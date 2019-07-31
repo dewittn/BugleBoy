@@ -73,7 +73,7 @@ bugle_calls = { } # Leave this blank
 ## This order is very important and changing it will break the progam.
 ## Tuples can be added or removed
 bugle_data = [
-	("Reveille: ", "07:02 AM", "Reveille"),
+	("Reveille: ", "07:00 AM", "Reveille"),
 	("Call to Flag: ", "07:40 AM", "FirstCall"),
 	("Start First Period: ", "09:00 AM", "Assembly"),
 	("End First Period: ", "09:50 AM", "Recall"),
