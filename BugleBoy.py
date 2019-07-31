@@ -3,6 +3,8 @@ from time import localtime, strftime
 from vlc import MediaPlayer
 from sys import argv
 from os import system
+from git import cmd
+import urllib.request
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -13,6 +15,8 @@ def current_time(type = "normal"):
 def check_time():
 	clock.value = "Current Time: " + current_time("full")
 	if (current_time("seconds") == "00"):
+		if chcek_for_update:
+			git_update()
 		if (stop_button.enabled):
 			bugle_check()
 
@@ -49,6 +53,22 @@ def start():
     stop_button.enable()
     last_checked.enable()
 
+def git_update():
+	if internet_on():
+		g = cmd.Git(script_path)
+		msg = g.pull()
+		if msg != "Already up to date.":
+			system("/sbin/shutdown -r now")
+		chcek_for_update = False
+	
+def internet_on():
+	req = urllib.request.Request('http://www.google.com/')
+	try:
+		urllib.request.urlopen(req)
+		return True
+	except urllib.error.URLError as e:
+		return False
+
 def shutdown():
 	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
 		system("/sbin/shutdown -h now")
@@ -59,6 +79,8 @@ def do_nothing():
 
 # Variables
 version = "1.0"
+chcek_for_update = True
+script_path = "/home/pi/Desktop/BugleBoy/"
 
 ## Timer Settings
 timer_seconds = 1
@@ -176,7 +198,7 @@ for name in sounds:
 
 ## Adds extra spacer button if there is an odd number of buttons in the grid
 if row == 1:
-	spacer_3 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[row,colum], enabled=False)
+	spacer_3 = PushButton(buttons_box, width=10, command=git_update, text="", grid=[row,colum], enabled=True)
 	
 ## Instructins Box, Uncomment to display.
 #Text(options_box, text=instructions, size=14,height=10,width="fill")
