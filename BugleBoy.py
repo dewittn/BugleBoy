@@ -3,6 +3,7 @@ from time import localtime, strftime
 from vlc import MediaPlayer
 from sys import argv
 from os import system
+import json
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -32,20 +33,20 @@ def play_sound(name):
 	#app.info("Playing Sound","Playing Sound: " + name)
 
 ## Returns the Description and Time for the schedule
-def label_text(array):
-	return array[0] + array[1]
+def label_text(obj):
+	return  obj['time'] + " - " + obj['name'] + " (" + obj['file'] + ")"
 
 ## Returns just the bugle will be played
-def get_time(array):
-	return array[1]
+def get_time(obj):
+	return obj['time']
 
-## Disables the last_checked Texbox which turns off the bugle calls.
+## Disables the last_checked Textbox which turns off the bugle calls.
 def stop():
     start_button.enable()
     stop_button.disable()
     last_checked.disable()
 
-## Enables the last_checked Texbox which turns on the bugle calls.
+## Enables the last_checked Textbox which turns on the bugle calls.
 def start():
     start_button.disable()
     stop_button.enable()
@@ -59,10 +60,18 @@ def shutdown():
 def do_nothing():
     return 0
 
-# Variables
-version = "1.0"
+## This checks for any command line arguments
+## TO run the app in full screen pass "full" as an argument to the script
+## Like this: python3 ./BugleBoy.py full
+full_screen = argv[1] if len(argv) > 1 else ""
+schedule_file = argv[2] if len(argv) > 2 else 'defualt.json'
+
+## Variables
+version = "1.1"
 chcek_for_update = False
+path_prefix = "./"
 script_path = "/home/pi/Desktop/BugleBoy/"
+data_dir = "schedules/"
 
 ## Timer Settings
 timer_seconds = 1
@@ -70,38 +79,13 @@ timer_interval = timer_seconds * 1000
 
 ## Bugle Settings
 bugle_calls = { } # Leave this blank
-## This is an array[] of "Tuples()." 
-## A Tuple is a collection which is ordered and unchangeable. Allows duplicate members.
-## Each Tuple represents a timed bugle call
-## Format for each Tuple is: ( Description, Time, Sound )
-## This order is very important and changing it will break the progam.
-## Tuples can be added or removed
-bugle_data = [
-	("Reveille: ", "07:00 AM", "Reveille"),
-	("Call to Flag: ", "07:40 AM", "FirstCall"),
-	("Start First Period: ", "09:00 AM", "Assembly"),
-	("End First Period: ", "09:50 AM", "Recall"),
-	("Start Second Period: ", "10:00 AM", "Assembly"),
-	("End Second Period: ", "10:50 AM", "Recall"),
-	("Start Third Period: ", "11:00 AM", "Assembly"),
-	("End Third Period: ", "11:50 AM", "Recall"),
-	("Call To Lunch: ", "12:15 PM", "MessCall"),
-	("Rest Hour: ", "01:15 PM", "Quarters"),
-	("Start Fourth Period: ","02:30 PM", "Assembly"),
-	("End Fourth Period: ", "03:20 PM", "Recall"),
-	("Start Fifth Period: ", "03:30 PM", "Assembly"),
-	("End Fifth Period: ", "04:20 PM", "Recall"),
-	("Start Sixth Period: ", "04:30 PM", "Assembly"),
-	("End Sixth Period: ", "05:30 PM", "Recall"),
-	("Call to Flag: ", "05:50 PM", "FirstCall"),
-	("Evening Activity: ", "07:15 PM", "Assembly"),
-	("Call to Quarters: ", "08:30 PM", "Quarters"),
-	("Taps Freshmen: ", "09:00 PM", "Taps"),
-	("Taps Juniors: ", "09:30 PM", "Taps"),
-	("Taps Seniors: ", "10:00 PM", "Taps"),
-]
 
-path_prefix = "./"
+# Load settings from data file
+data_file = open(path_prefix + data_dir + schedule_file,'r')
+bugle_data = json.load(data_file)
+
+
+
 ## Dictionary listing all available sounds
 ## Format is: { name : file_location }
 sounds = {
@@ -127,14 +111,6 @@ time_formats = {
 instructions = "These are the app instructions\n" \
 			 + "that will be displayed at the\n bottom of the app,\n below the options buttons."
 
-## This checks for any command line arguments
-## TO run the app in full screen pass "full" as an argument to the script
-## Like this: python3 ./BugleBoy.py full
-if len(argv) > 1:
-	full_screen = argv[1]
-else:
-	full_screen = ""
-
 # App Layout
 ## Tittle and welcome boxes
 app = App(title="BugleBoy " + version, width=800, height=480)
@@ -144,19 +120,19 @@ title_box = Box(app, width="fill", align="top", border=True)
 ## Time boxes
 time_box = Box(app, width="fill",layout="grid", border=True)
 message = Text(time_box, text="Welcome to BugleBoy " + version, width="30" ,grid=[1,0])
-clock = Text(time_box, text="Current Time: " + current_time(),grid=[2,0], width="30", align="left")
-last_checked = Text(time_box, text="Last Checked: ",grid=[3,0], width="20", align="right")
+clock = Text(time_box, text="Current Time: " + current_time(), grid=[2,0], width="30", align="left")
+last_checked = Text(time_box, text="Last Checked: ", grid=[3,0], width="20", align="right")
 
 ## Schedule Box on the left side of the app
 schedule = Box(app, height="fill", width="fill", align="left", border=True)
 Text(schedule, text="Bugle Schedule", size=12, height=2)
 i = 0
 ## Loops through each Tuple in the bugle_data array 
-## It creates a Dictionray of bugle times and sounds to play which is used by the bugle_check() function
+## It creates a Dictionary of bugle times and sounds to play which is used by the bugle_check() function
 ## Also creates text boxes that display the Description and Time of each call on screen
 for bugle in bugle_data:
-	bugle_calls.update({bugle[1] : bugle[2]})
-	Text(schedule, text=label_text(bugle), grid=[0,i],color="red",size=9)
+	bugle_calls.update({bugle['time'] : bugle['file']})
+	Text(schedule, text=label_text(bugle), grid=[0,i], color="red", size=9, align="top")
 	i += 1
 
 ## Options Box on right ride of the app
@@ -172,7 +148,7 @@ spacer_2 = PushButton(buttons_box, width=10, command=do_nothing, text="", grid=[
 row = 0
 colum = 2
 for name in sounds:
-	PushButton(buttons_box, width=10, text="Play "+name, grid=[row,colum]).update_command(play_sound,[name])
+	PushButton(buttons_box, width=10, text="Play " + name, grid=[row,colum]).update_command(play_sound,[name])
 	row += 1
 	if row > 1:
 		row = 0
