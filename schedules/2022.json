@@ -8,7 +8,7 @@
   { "name": "Free Swim", "time": "11:00 AM", "file": "Assembly" },
   { "name": "End Free Swin", "time": "11:50 AM", "file": "Recall" },
   { "name": "Elective 1", "time": "12:00 AM", "file": "Assembly" },
-  { "name": "End Third Period", "time": "12:50 AM", "file": "Recall" },
+  { "name": "End Elective 1", "time": "12:50 AM", "file": "Recall" },
   { "name": "Call To Lunch", "time": "01:00 PM", "file": "MessCall" },
   { "name": "Rest Hour", "time": "01:50 PM", "file": "Quarters" },
   { "name": "End Rest Hour", "time": "02:50 AM", "file": "Recall" },
