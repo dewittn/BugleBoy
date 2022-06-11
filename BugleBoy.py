@@ -124,16 +124,20 @@ clock = Text(time_box, text="Current Time: " + current_time(), grid=[2,0], width
 last_checked = Text(time_box, text="Last Checked: ", grid=[3,0], width="20", align="right")
 
 ## Schedule Box on the left side of the app
-schedule = Box(app, height="fill", width="fill", align="left", border=True)
-Text(schedule, text="Bugle Schedule", size=12, height=2)
-i = 0
+schedule = Box(app, height="fill", width="fill", align="left", border=True, layout="grid")
+Text(schedule, text="Current Schedule:", size=14, height=2, grid=[0,0,2,1], align="top")
+col = 0
+row = 1
 ## Loops through each Tuple in the bugle_data array 
 ## It creates a Dictionary of bugle times and sounds to play which is used by the bugle_check() function
 ## Also creates text boxes that display the Description and Time of each call on screen
 for bugle in bugle_data:
 	bugle_calls.update({bugle['time'] : bugle['file']})
-	Text(schedule, text=label_text(bugle), grid=[0,i], color="red", size=9, align="top")
-	i += 1
+	Text(schedule, text=label_text(bugle), grid=[col,row], color="red", size=12, align="top")
+	row += 1
+	if row >= 14:
+		row = 1
+		col += 1
 
 ## Options Box on right ride of the app
 options_box = Box(app, height="fill" , border=True, align="right")
