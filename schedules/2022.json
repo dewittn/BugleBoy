@@ -11,7 +11,7 @@
   { "name": "End Elective 1", "time": "12:50 PM", "file": "Recall" },
   { "name": "Call To Lunch", "time": "01:00 PM", "file": "MessCall" },
   { "name": "Rest Hour", "time": "01:50 PM", "file": "Quarters" },
-  { "name": "End Rest Hour", "time": "02:50 AM", "file": "Recall" },
+  { "name": "End Rest Hour", "time": "02:50 PM", "file": "Recall" },
   { "name": "Elective 2", "time": "03:00 PM", "file": "Assembly" },
   { "name": "End Elective 2", "time": "03:50 PM", "file": "Recall" },
   { "name": "Elective 3", "time": "04:00 PM", "file": "Assembly" },
