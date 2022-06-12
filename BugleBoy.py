@@ -75,7 +75,7 @@ full_screen = argv[1] if len(argv) > 1 else ""
 schedule_file = argv[2] if len(argv) > 2 else 'defualt.json'
 
 ## Variables
-version = "1.1"
+version = "1.2"
 chcek_for_update = False
 path_prefix = "./"
 script_path = "/home/pi/Desktop/BugleBoy/"
