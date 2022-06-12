@@ -1,9 +1,12 @@
 from guizero import App, Window, Text, Box, PushButton, TextBox, Combo
 from time import localtime, strftime
-from vlc import MediaPlayer
+from tendo import singleton
 from sys import argv
 from os import system
 import json
+import vlc
+
+me = singleton.SingleInstance()
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -28,7 +31,8 @@ def bugle_check():
 
 ## Play sounds using VLC player
 def play_sound(name):
-	player = MediaPlayer(sounds.get(name))
+	sound = instance.media_new(sounds.get(name))
+	player.set_media(sound)
 	player.play()
 	#app.info("Playing Sound","Playing Sound: " + name)
 
@@ -83,6 +87,9 @@ timer_interval = timer_seconds * 1000
 
 ## Bugle Settings
 bugle_calls = { } # Leave this blank
+instance = vlc.Instance()
+player = instance.media_player_new()
+
 
 # Load settings from data file
 data_file = open(path_prefix + data_dir + schedule_file,'r')
@@ -154,6 +161,7 @@ row = 0
 colum = 2
 for name in sounds:
 	PushButton(buttons_box, width=10, text="Play " + name, grid=[row,colum]).update_command(play_sound,[name])
+	# player[name] = MediaPlayer(sounds.get(name))
 	row += 1
 	if row > 1:
 		row = 0
