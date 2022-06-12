@@ -6,6 +6,6 @@
 PATH="/home/pi/Desktop/BugleBoy/"
 
 cd $PATH
-sleep 30
+/bin/sleep 30
 /usr/bin/git pull
 /usr/bin/python3 $PATH/BugleBoy.py full 2022.json
