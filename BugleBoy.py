@@ -56,6 +56,10 @@ def shutdown():
 	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
 		system("/sbin/shutdown -h now")
 
+def restart():
+	if app.yesno("Restart?", "Do you want to restart Bugle Boy?"):
+		system("/sbin/reboot")
+
 # This does nothing
 def do_nothing():
     return 0
@@ -83,8 +87,6 @@ bugle_calls = { } # Leave this blank
 # Load settings from data file
 data_file = open(path_prefix + data_dir + schedule_file,'r')
 bugle_data = json.load(data_file)
-
-
 
 ## Dictionary listing all available sounds
 ## Format is: { name : file_location }
@@ -115,7 +117,6 @@ instructions = "These are the app instructions\n" \
 ## Tittle and welcome boxes
 app = App(title="BugleBoy " + version, width=800, height=480)
 title_box = Box(app, width="fill", align="top", border=True)
-
 
 ## Time boxes
 time_box = Box(app, width="fill",layout="grid", border=True)
@@ -164,7 +165,9 @@ if row == 1:
 	
 ## Instructins Box, Uncomment to display.
 #Text(options_box, text=instructions, size=14,height=10,width="fill")
-power_off = PushButton(options_box, width=10, command=shutdown, text="Power off")
+systems_buttons = Box(options_box, height="fill" , border=True, layout="grid", align="left")
+restart = PushButton(systems_buttons, width=10, command=restart, text="Restart", grid=[0,0])
+power_off = PushButton(systems_buttons, width=10, command=shutdown, text="Power off", grid=[1,0])
 
 # App settings
 ## Sets a 1 second timer to update the clock and check for bugle calls
