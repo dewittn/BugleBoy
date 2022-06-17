@@ -3,10 +3,23 @@ from time import localtime, strftime
 from tendo import singleton
 from sys import argv
 from os import system
+import logging
 import json
 import vlc
 
+# Setup
+## Make sure only one instance is running
 me = singleton.SingleInstance()
+
+## Create a logger
+logger = logging.getLogger('bugleboy')
+logger.setLevel(logging.INFO)
+handler = logging.FileHandler('bugleboy.log')
+
+### create a logging format
+formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 # Functions
 ## Converts localtime() to a readable string based on which time format is selected
@@ -31,9 +44,13 @@ def bugle_check():
 
 ## Play sounds using VLC player
 def play_sound(name):
+	logger.info('Playing sound: ' + name)
 	sound = instance.media_new(sounds.get(name))
 	player.set_media(sound)
-	player.play()
+	try:
+		player.play()
+	except:
+		logger.error('Something went wrong playing sound: ' + name)
 	#app.info("Playing Sound","Playing Sound: " + name)
 
 ## Returns the Description and Time for the schedule
@@ -46,15 +63,17 @@ def get_time(obj):
 
 ## Disables the last_checked Textbox which turns off the bugle calls.
 def stop():
-    start_button.enable()
-    stop_button.disable()
-    last_checked.disable()
+  logger.info('Bugle calls have been set to: OFF')
+  start_button.enable()
+  stop_button.disable()
+  last_checked.disable()
 
 ## Enables the last_checked Textbox which turns on the bugle calls.
 def start():
-    start_button.disable()
-    stop_button.enable()
-    last_checked.enable()
+  start_button.disable()
+  stop_button.enable()
+  last_checked.enable()
+  logger.info('Bugle calls have been set to: ON')
 
 def shutdown():
 	if app.yesno("Shutdown?", "Do you want to power off Bugle Boy?"):
