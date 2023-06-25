@@ -8,4 +8,4 @@ PATH="/home/pi/Desktop/BugleBoy/"
 cd $PATH
 #/bin/sleep 10
 /usr/bin/git pull
-/usr/bin/python3 $PATH/BugleBoy.py full 2022.json
+/usr/bin/python3 $PATH/BugleBoy.py full 2023.json
