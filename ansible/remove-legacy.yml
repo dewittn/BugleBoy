@@ -1,0 +1,36 @@
+---
+- name: Remove Legacy BugleBoy Installation
+  hosts: bugleboy
+  become: yes
+
+  vars:
+    bugleboy_user: pi
+    bugleboy_install_dir: /home/pi/BugleBoy
+
+  tasks:
+    - name: Stop BugleBoy if running
+      shell: pkill -f BugleBoy.py || true
+      changed_when: false
+
+    - name: Remove autostart entry
+      file:
+        path: /home/{{ bugleboy_user }}/.config/autostart/bugleboy.desktop
+        state: absent
+
+    - name: Remove application directory
+      file:
+        path: "{{ bugleboy_install_dir }}"
+        state: absent
+
+    - name: Uninstall Python dependencies (optional)
+      pip:
+        name:
+          - guizero
+          - tendo
+        executable: pip3
+        state: absent
+      ignore_errors: yes
+
+    - name: Display completion message
+      debug:
+        msg: "Legacy BugleBoy has been removed."

@@ -1,0 +1,85 @@
+---
+- name: Deploy Legacy BugleBoy GUI Application
+  hosts: bugleboy
+  become: yes
+
+  vars:
+    bugleboy_user: pi
+    bugleboy_group: pi
+    bugleboy_install_dir: /home/pi/BugleBoy
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install system dependencies
+      apt:
+        name:
+          - python3
+          - python3-pip
+          - vlc
+          - xorg
+          - lxde
+        state: present
+
+    - name: Create application directory
+      file:
+        path: "{{ bugleboy_install_dir }}"
+        state: directory
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0755'
+
+    - name: Copy legacy application files
+      copy:
+        src: ../legacy/
+        dest: "{{ bugleboy_install_dir }}/"
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0755'
+
+    - name: Copy sound files
+      copy:
+        src: ../sounds/
+        dest: "{{ bugleboy_install_dir }}/"
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0644'
+
+    - name: Copy schedule files
+      copy:
+        src: ../schedules/
+        dest: "{{ bugleboy_install_dir }}/schedules/"
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0644'
+
+    - name: Install Python dependencies
+      pip:
+        name:
+          - guizero
+          - python-vlc
+          - tendo
+        executable: pip3
+
+    - name: Create autostart directory
+      file:
+        path: /home/{{ bugleboy_user }}/.config/autostart
+        state: directory
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0755'
+
+    - name: Create desktop autostart entry
+      template:
+        src: bugleboy-legacy.desktop.j2
+        dest: /home/{{ bugleboy_user }}/.config/autostart/bugleboy.desktop
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0644'
+
+    - name: Display completion message
+      debug:
+        msg: "Legacy BugleBoy installed. Reboot to start the GUI application."

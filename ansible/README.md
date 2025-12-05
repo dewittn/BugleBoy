@@ -8,6 +8,14 @@ Deploy BugleBoy to a Raspberry Pi using Ansible.
 - SSH access to the Raspberry Pi
 - The Pi should have Raspbian/Raspberry Pi OS installed
 
+## Available Playbooks
+
+| Playbook | Description |
+|----------|-------------|
+| `deploy.yml` | Deploy the web application (recommended) |
+| `deploy-legacy.yml` | Deploy the legacy GUI application |
+| `remove-legacy.yml` | Remove a legacy installation |
+
 ## Configuration
 
 Edit `group_vars/bugleboy.yml` to customize:
@@ -28,7 +36,7 @@ bugleboy_kiosk_mode: true
    ssh pi@bugle-boy
    ```
 
-2. Run the playbook:
+2. Deploy the web application:
 
    ```bash
    cd ansible
@@ -42,7 +50,23 @@ bugleboy_kiosk_mode: true
      -e "bugleboy_admin_password=mysecretpassword"
    ```
 
-## What the Playbook Does
+### Legacy GUI Application
+
+To deploy the original GUIZero desktop application instead:
+
+```bash
+ansible-playbook -i inventory.ini deploy-legacy.yml
+```
+
+To remove a legacy installation:
+
+```bash
+ansible-playbook -i inventory.ini remove-legacy.yml
+```
+
+## What Each Playbook Does
+
+### deploy.yml (Web Application)
 
 1. Installs Python 3, pip, and VLC
 2. Copies application files to `/home/pi/BugleBoy`
@@ -50,12 +74,31 @@ bugleboy_kiosk_mode: true
 4. Creates and enables systemd service
 5. Configures Chromium kiosk mode (optional)
 
+### deploy-legacy.yml (GUI Application)
+
+1. Installs Python 3, pip, VLC, and X11/LXDE
+2. Copies legacy app, sounds, and schedules
+3. Installs guizero, python-vlc, tendo
+4. Creates desktop autostart entry
+
+### remove-legacy.yml
+
+1. Stops any running BugleBoy process
+2. Removes autostart entry
+3. Removes application directory
+4. Optionally uninstalls Python packages
+
 ## Post-Deployment
 
+### Web Application
 - Main UI: http://bugle-boy:5000
 - Admin: http://bugle-boy:5000/admin
 
-Reboot the Pi to start kiosk mode:
+### Legacy GUI
+- Runs automatically on desktop login
+- Full screen mode enabled by default
+
+Reboot the Pi to apply changes:
 
 ```bash
 ssh pi@bugle-boy 'sudo reboot'
