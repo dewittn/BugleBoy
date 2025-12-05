@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      # Mount source code for live reloading
+      - ./app:/app/app
+      - ./schedules:/app/schedules
+      - ./sounds:/app/sounds
+    environment:
+      - FLASK_ENV=development
+      - MOCK_AUDIO=true
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=bugleboy
+    restart: unless-stopped

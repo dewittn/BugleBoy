@@ -1,0 +1,9 @@
+# Development dependencies
+-r requirements-web.txt
+
+# Testing
+pytest==7.0.1
+pytest-cov==3.0.0
+
+# Code quality
+flake8==4.0.1

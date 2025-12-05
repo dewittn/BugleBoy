@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <!-- Header Bar -->
+    <div class="header-bar">
+        <span class="welcome">Welcome to BugleBoy</span>
+        <span class="clock" id="clock">Current Time: --:--:-- --</span>
+        <span class="last-checked" id="last-checked">Last Checked: --</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Schedule Panel (Left) -->
+        <div class="schedule-panel">
+            <h2>Current Schedule:</h2>
+            <div class="schedule-list" id="schedule-list">
+                <!-- Schedule items populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Options Panel (Right) -->
+        <div class="options-panel">
+            <h2>Options</h2>
+
+            <!-- On/Off Controls -->
+            <div class="control-buttons">
+                <button id="btn-on" class="btn btn-on" onclick="toggleBugles()">Bugles On</button>
+                <button id="btn-off" class="btn btn-off" onclick="toggleBugles()">Bugles Off</button>
+            </div>
+
+            <!-- Sound Buttons -->
+            <div class="sound-buttons" id="sound-buttons">
+                <!-- Sound buttons populated by JavaScript -->
+            </div>
+
+            <!-- System Controls -->
+            <div class="system-buttons">
+                <button class="btn btn-system" onclick="systemAction('restart')">Restart</button>
+                <button class="btn btn-system" onclick="systemAction('shutdown')">Power Off</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Dialog -->
+<div id="confirm-dialog" class="dialog-overlay" style="display: none;">
+    <div class="dialog">
+        <p id="confirm-message">Are you sure?</p>
+        <div class="dialog-buttons">
+            <button class="btn btn-confirm" onclick="confirmAction()">Yes</button>
+            <button class="btn btn-cancel" onclick="cancelAction()">No</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

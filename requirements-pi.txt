@@ -1,0 +1,5 @@
+# Full requirements for Raspberry Pi (includes VLC)
+-r requirements-web.txt
+
+# Audio playback (requires VLC to be installed on system)
+python-vlc>=3.0.0

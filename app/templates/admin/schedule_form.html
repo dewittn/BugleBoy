@@ -1,0 +1,77 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<h1>{{ action }} Entry - {{ filename }}</h1>
+
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-12">
+        <a href="{{ url_for('schedules.view', filename=filename) }}" class="btn btn-default">
+            <i class="glyphicon glyphicon-arrow-left"></i> Cancel
+        </a>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">{{ action }} Schedule Entry</h3>
+    </div>
+    <div class="panel-body">
+        <form method="post" class="form-horizontal">
+            <div class="form-group {% if form.name.errors %}has-error{% endif %}">
+                <label class="col-sm-2 control-label" for="name">Name</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" id="name" name="name"
+                           value="{{ form.name.data or '' }}" placeholder="e.g., Morning Reveille">
+                    {% if form.name.errors %}
+                    <span class="help-block">{{ form.name.errors[0] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group {% if form.time.errors %}has-error{% endif %}">
+                <label class="col-sm-2 control-label" for="time">Time</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" id="time" name="time"
+                           value="{{ form.time.data or '' }}" placeholder="e.g., 07:00 AM">
+                    <span class="help-block">Format: HH:MM AM/PM (e.g., 07:00 AM, 12:30 PM)</span>
+                    {% if form.time.errors %}
+                    <span class="help-block text-danger">{{ form.time.errors[0] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group {% if form.file.errors %}has-error{% endif %}">
+                <label class="col-sm-2 control-label" for="file">Sound</label>
+                <div class="col-sm-10">
+                    <select class="form-control" id="file" name="file">
+                        {% for value, label in form.file.choices %}
+                        <option value="{{ value }}" {% if form.file.data == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if form.file.errors %}
+                    <span class="help-block">{{ form.file.errors[0] }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-sm-offset-2 col-sm-10">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="glyphicon glyphicon-ok"></i> Save Entry
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

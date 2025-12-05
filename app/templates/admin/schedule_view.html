@@ -1,0 +1,85 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<h1>Schedule: {{ filename }}</h1>
+
+<div class="row" style="margin-bottom: 20px;">
+    <div class="col-md-12">
+        <a href="{{ url_for('schedules.index') }}" class="btn btn-default">
+            <i class="glyphicon glyphicon-arrow-left"></i> Back to Schedules
+        </a>
+        <a href="{{ url_for('schedules.add_entry', filename=filename) }}" class="btn btn-success">
+            <i class="glyphicon glyphicon-plus"></i> Add Entry
+        </a>
+        <form action="{{ url_for('schedules.activate', filename=filename) }}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-info">
+                <i class="glyphicon glyphicon-play"></i> Set as Active Schedule
+            </button>
+        </form>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">Schedule Entries ({{ entries|length }} total)</h3>
+    </div>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Name</th>
+                <th>Sound</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ entry.time }}</td>
+                <td>{{ entry.name }}</td>
+                <td>{{ entry.file }}</td>
+                <td>
+                    <a href="{{ url_for('schedules.edit_entry', filename=filename, index=loop.index0) }}" class="btn btn-warning btn-sm">
+                        <i class="glyphicon glyphicon-edit"></i> Edit
+                    </a>
+                    <form action="{{ url_for('schedules.delete_entry', filename=filename, index=loop.index0) }}" method="post" style="display: inline;" onsubmit="return confirm('Delete this entry?');">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="glyphicon glyphicon-trash"></i> Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No entries in this schedule. <a href="{{ url_for('schedules.add_entry', filename=filename) }}">Add one now</a>.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="panel panel-info">
+    <div class="panel-heading">
+        <h3 class="panel-title">Available Sounds</h3>
+    </div>
+    <div class="panel-body">
+        {% for sound in sounds %}
+        <span class="label label-default">{{ sound }}</span>
+        {% else %}
+        <p>No sounds available.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

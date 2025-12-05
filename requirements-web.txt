@@ -1,0 +1,12 @@
+# Flask and extensions (Python 3.7 compatible)
+Flask==2.0.3
+Werkzeug==2.0.3
+Flask-Admin==1.6.0
+Flask-BasicAuth==0.2.0
+WTForms==3.0.1
+
+# Background scheduler
+APScheduler==3.9.1
+
+# Utilities
+python-dotenv==0.19.2
