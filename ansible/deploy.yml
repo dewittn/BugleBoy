@@ -93,10 +93,6 @@
             group: "{{ bugleboy_group }}"
             mode: '0644'
 
-        - name: Disable screen blanking
-          command: raspi-config nonint do_blanking 1
-          changed_when: false
-
   handlers:
     - name: Reload systemd
       systemd:

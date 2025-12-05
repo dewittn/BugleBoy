@@ -49,7 +49,6 @@ bugleboy_kiosk_mode: true
 3. Installs Python dependencies
 4. Creates and enables systemd service
 5. Configures Chromium kiosk mode (optional)
-6. Disables screen blanking
 
 ## Post-Deployment
 
