@@ -1,47 +1,166 @@
-# Realest Notes
+# BugleBoy
 
-BugleBoy v1.0
 By Nelson de Witt
 
-BugleBoy was designed to play bugle calls at [Camp Frank A. Day](https://www.wsymca.org/camps/frank-a-day) according to the camp's 2019 schedule. It is meant to run a raspberry pi but will work on any computer that running Python3, GUIZero, and the VLC Player. 
+BugleBoy plays bugle calls on a schedule, designed for [Camp Frank A. Day](https://www.wsymca.org/camps/frank-a-day). It runs on a Raspberry Pi with a touchscreen in kiosk mode.
 
-## Setup
+## Versions
 
-1. Install Python 3
+- **Web Application** (`app/`) - Flask-based web app with admin interface (recommended)
+- **Legacy GUI** (`BugleBoy.py`) - Original GUIZero desktop application
 
-Usually comes pre installed on Raspbian OS. If it's not, or you want to install it on another Linux OS run the following command.
+## Quick Start (Docker)
 
-```
-sudo apt install python 3
-```
+The easiest way to run BugleBoy for development:
 
-2. Install GUIZero
-
-GUIZero is a python package that makes it easy to create a graphical user interface for your application. Install it by running: 
-
-```
-pip3 install guizero
+```bash
+docker-compose up
 ```
 
-3. VLC
+Then open:
+- Main UI: http://localhost:5000
+- Admin: http://localhost:5000/admin (username: `admin`, password: `bugleboy`)
 
-VLC is a robust media player that is used to play the bugle sounds. Install it by running: 
+## Raspberry Pi Installation
+
+### Prerequisites
+
+```bash
+# Install Python 3 and VLC
+sudo apt update
+sudo apt install python3 python3-pip vlc
+
+# Install Python dependencies
+pip3 install -r requirements-pi.txt
 ```
-sudo apt install vlc 
+
+### Running the Web Application
+
+```bash
+# Development mode
+python3 run.py
+
+# Production mode
+FLASK_ENV=production python3 run.py
 ```
 
-4. Python-VLC
+### Running as a Service
 
-This is the bridge between python and the vlc player. Install it by running: 
+```bash
+# Copy service file
+sudo cp bugleboy.service /etc/systemd/system/
+
+# Edit the service file to set your admin password
+sudo nano /etc/systemd/system/bugleboy.service
+
+# Enable and start
+sudo systemctl enable bugleboy
+sudo systemctl start bugleboy
+
+# Check status
+sudo systemctl status bugleboy
+```
+
+### Kiosk Mode Setup
+
+To run Chromium in kiosk mode pointing to BugleBoy:
+
+```bash
+chmod +x kiosk-setup.sh
+./kiosk-setup.sh
+sudo reboot
+```
+
+## Web Application Features
+
+- **Main Interface**: 800x480 touch-friendly display showing schedule and controls
+- **Admin Interface**: Password-protected schedule management at `/admin`
+- **Background Scheduler**: Plays bugle calls automatically at scheduled times
+- **Manual Controls**: Play any sound on demand, toggle scheduler on/off
+- **System Controls**: Restart/shutdown buttons for the Raspberry Pi
+
+## Schedule Management
+
+Schedules are JSON files in the `schedules/` directory:
+
+```json
+[
+  { "name": "Reveille", "time": "07:00 AM", "file": "Reveille" },
+  { "name": "Taps", "time": "10:00 PM", "file": "Taps" }
+]
+```
+
+Edit schedules through the admin interface at `/admin`, or modify the JSON files directly.
+
+## Available Sounds
+
+- Reveille
+- FirstCall
+- Assembly
+- Recall
+- MessCall
+- Quarters
+- Taps
+
+## Configuration
+
+Environment variables:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `FLASK_ENV` | `development` or `production` | `development` |
+| `MOCK_AUDIO` | Skip VLC playback (for testing) | `false` |
+| `ADMIN_USERNAME` | Admin login username | `admin` |
+| `ADMIN_PASSWORD` | Admin login password | `bugleboy` |
+| `DEFAULT_SCHEDULE` | Schedule file to load | `defualt.json` |
+
+## Legacy GUI Application
+
+The original desktop application is still available:
+
+```bash
+# Install dependencies
+pip3 install guizero python-vlc tendo
+
+# Run
+python3 BugleBoy.py
+
+# Full screen mode
+python3 BugleBoy.py full
+
+# With custom schedule
+python3 BugleBoy.py full 2023.json
+```
+
+## Project Structure
 
 ```
-pip3 install python-vlc
+BugleBoy/
+├── app/                    # Flask web application
+│   ├── routes/             # API and web routes
+│   ├── services/           # Audio and scheduler services
+│   ├── templates/          # HTML templates
+│   └── static/             # CSS and JavaScript
+├── schedules/              # JSON schedule files
+├── tests/                  # Test suite
+├── *.mp3                   # Sound files
+├── BugleBoy.py            # Legacy GUI application
+├── run.py                  # Web app entry point
+├── Dockerfile              # Docker configuration
+├── docker-compose.yml      # Docker Compose setup
+└── bugleboy.service        # Systemd service file
 ```
 
-### Usage
+## Development
 
-The schedule is created from the **bugle_data** array that contains a description, time code, and sound to play. Sound buttons are generated automatically from the **sounds** array. 
+```bash
+# Run with Docker (recommended)
+docker-compose up
 
-A repeating timer updates the clock and at “00” seconds, checks to see if a bugle sound should be played. Sounds can be paused using the on/off switches. 
+# Run tests
+pip install -r requirements-dev.txt
+pytest tests/
 
-The app is designed to accommodate any schedule or sounds you wish to setup. All you have to do is change the bugle_data and sound arrays. BE CAREFUL, the structure of these data sets are very import. Make sure your data matches the instructions in the comments. 
+# View logs
+docker-compose logs -f
+```
