@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 BugleBoy is an application that plays bugle calls on a schedule, designed to run on a Raspberry Pi at summer camps. There are two versions:
 
-1. **Legacy GUI App** (`BugleBoy.py`) - GUIZero-based desktop application
-2. **Web App** (`app/`) - Flask-based web application with admin interface
+1. **Web App** (`app/`) - Flask-based web application with admin interface (recommended)
+2. **Legacy Apps** (`legacy/`) - Original GUIZero and Small Basic implementations
 
 ## Running the Application
 
@@ -26,12 +26,11 @@ pytest tests/
 
 Access the app at `http://localhost:5000` and admin at `http://localhost:5000/admin` (default: admin/bugleboy).
 
-### Legacy GUI Application
+### Deployment with Ansible
 
 ```bash
-python3 BugleBoy.py              # Standard run
-python3 BugleBoy.py full         # Full screen mode
-python3 BugleBoy.py full 2023.json  # Custom schedule
+cd ansible
+ansible-playbook -i inventory.ini deploy.yml
 ```
 
 ## Project Structure
@@ -47,10 +46,11 @@ BugleBoy/
 │   ├── services/          # Audio and scheduler services
 │   ├── templates/         # Jinja2 templates
 │   └── static/            # CSS and JavaScript
-├── tests/                  # Pytest tests
+├── ansible/                # Deployment playbook
+├── legacy/                 # Original GUI and Small Basic apps
 ├── schedules/              # JSON schedule files
-├── *.mp3                   # Sound files
-├── BugleBoy.py            # Legacy GUI app
+├── sounds/                 # MP3 sound files
+├── tests/                  # Pytest tests
 ├── run.py                  # Web app entry point
 ├── Dockerfile              # Docker configuration
 └── bugleboy.service        # Systemd service file
@@ -99,7 +99,10 @@ Schedules are JSON files in `schedules/` directory:
 ## Deployment (Raspberry Pi)
 
 ```bash
-# Install service
+# Using Ansible (recommended)
+cd ansible && ansible-playbook -i inventory.ini deploy.yml
+
+# Manual installation
 sudo cp bugleboy.service /etc/systemd/system/
 sudo systemctl enable bugleboy
 sudo systemctl start bugleboy

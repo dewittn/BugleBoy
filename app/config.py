@@ -9,7 +9,7 @@ class Config:
     # Paths
     BASE_DIR = Path(__file__).parent.parent
     SCHEDULE_DIR = BASE_DIR / 'schedules'
-    SOUNDS_DIR = BASE_DIR  # MP3 files are in root directory
+    SOUNDS_DIR = BASE_DIR / 'sounds'
 
     # Default schedule file
     DEFAULT_SCHEDULE = os.environ.get('DEFAULT_SCHEDULE', 'defualt.json')

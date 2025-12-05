@@ -7,7 +7,7 @@ BugleBoy plays bugle calls on a schedule, designed for [Camp Frank A. Day](https
 ## Versions
 
 - **Web Application** (`app/`) - Flask-based web app with admin interface (recommended)
-- **Legacy GUI** (`BugleBoy.py`) - Original GUIZero desktop application
+- **Legacy Apps** (`legacy/`) - Original GUIZero and Small Basic implementations
 
 ## Quick Start (Docker)
 
@@ -114,23 +114,9 @@ Environment variables:
 | `ADMIN_PASSWORD` | Admin login password | `bugleboy` |
 | `DEFAULT_SCHEDULE` | Schedule file to load | `defualt.json` |
 
-## Legacy GUI Application
+## Legacy Applications
 
-The original desktop application is still available:
-
-```bash
-# Install dependencies
-pip3 install guizero python-vlc tendo
-
-# Run
-python3 BugleBoy.py
-
-# Full screen mode
-python3 BugleBoy.py full
-
-# With custom schedule
-python3 BugleBoy.py full 2023.json
-```
+The original implementations are in the `legacy/` folder. See `legacy/README.md` for details.
 
 ## Project Structure
 
@@ -141,10 +127,11 @@ BugleBoy/
 │   ├── services/           # Audio and scheduler services
 │   ├── templates/          # HTML templates
 │   └── static/             # CSS and JavaScript
+├── ansible/                # Ansible deployment playbook
+├── legacy/                 # Original GUI and Small Basic apps
 ├── schedules/              # JSON schedule files
+├── sounds/                 # MP3 sound files
 ├── tests/                  # Test suite
-├── *.mp3                   # Sound files
-├── BugleBoy.py            # Legacy GUI application
 ├── run.py                  # Web app entry point
 ├── Dockerfile              # Docker configuration
 ├── docker-compose.yml      # Docker Compose setup
