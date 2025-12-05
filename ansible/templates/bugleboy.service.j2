@@ -1,0 +1,18 @@
+[Unit]
+Description=BugleBoy Web Application
+After=network.target
+
+[Service]
+Type=simple
+User={{ bugleboy_user }}
+WorkingDirectory={{ bugleboy_install_dir }}
+Environment=FLASK_ENV=production
+Environment=ADMIN_USERNAME={{ bugleboy_admin_username }}
+Environment=ADMIN_PASSWORD={{ bugleboy_admin_password }}
+Environment=DEFAULT_SCHEDULE={{ bugleboy_default_schedule }}
+ExecStart=/usr/bin/python3 run.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

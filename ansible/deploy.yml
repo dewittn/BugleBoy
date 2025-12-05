@@ -1,0 +1,108 @@
+---
+- name: Deploy BugleBoy Web Application
+  hosts: bugleboy
+  become: yes
+
+  vars:
+    bugleboy_user: pi
+    bugleboy_group: pi
+    bugleboy_install_dir: /home/pi/BugleBoy
+    bugleboy_admin_username: admin
+    bugleboy_admin_password: bugleboy
+    bugleboy_default_schedule: defualt.json
+    bugleboy_kiosk_mode: true
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install system dependencies
+      apt:
+        name:
+          - python3
+          - python3-pip
+          - python3-venv
+          - vlc
+        state: present
+
+    - name: Create application directory
+      file:
+        path: "{{ bugleboy_install_dir }}"
+        state: directory
+        owner: "{{ bugleboy_user }}"
+        group: "{{ bugleboy_group }}"
+        mode: '0755'
+
+    - name: Copy application files
+      synchronize:
+        src: ../
+        dest: "{{ bugleboy_install_dir }}/"
+        rsync_opts:
+          - "--exclude=.git"
+          - "--exclude=__pycache__"
+          - "--exclude=*.pyc"
+          - "--exclude=.env"
+          - "--exclude=ansible"
+          - "--exclude=.claude"
+      notify: Restart BugleBoy
+
+    - name: Install Python dependencies
+      pip:
+        requirements: "{{ bugleboy_install_dir }}/requirements-pi.txt"
+        executable: pip3
+      become_user: "{{ bugleboy_user }}"
+
+    - name: Create systemd service file
+      template:
+        src: bugleboy.service.j2
+        dest: /etc/systemd/system/bugleboy.service
+        mode: '0644'
+      notify:
+        - Reload systemd
+        - Restart BugleBoy
+
+    - name: Enable BugleBoy service
+      systemd:
+        name: bugleboy
+        enabled: yes
+        daemon_reload: yes
+
+    - name: Start BugleBoy service
+      systemd:
+        name: bugleboy
+        state: started
+
+    - name: Configure kiosk mode
+      when: bugleboy_kiosk_mode
+      block:
+        - name: Create autostart directory
+          file:
+            path: /home/{{ bugleboy_user }}/.config/lxsession/LXDE-pi
+            state: directory
+            owner: "{{ bugleboy_user }}"
+            group: "{{ bugleboy_group }}"
+            mode: '0755'
+
+        - name: Configure Chromium kiosk autostart
+          template:
+            src: autostart.j2
+            dest: /home/{{ bugleboy_user }}/.config/lxsession/LXDE-pi/autostart
+            owner: "{{ bugleboy_user }}"
+            group: "{{ bugleboy_group }}"
+            mode: '0644'
+
+        - name: Disable screen blanking
+          command: raspi-config nonint do_blanking 1
+          changed_when: false
+
+  handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Restart BugleBoy
+      systemd:
+        name: bugleboy
+        state: restarted
