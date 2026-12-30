@@ -1,3 +1,4 @@
 @lxpanel --profile LXDE-pi
 @pcmanfm --desktop --profile LXDE-pi
-@chromium-browser --kiosk --noerrdialogs --disable-infobars --disable-session-crashed-bubble --disable-restore-session-state http://localhost:5000
+@xscreensaver -no-splash
+@{{ bugleboy_install_dir }}/kiosk.sh http://localhost:{{ bugleboy_port }}

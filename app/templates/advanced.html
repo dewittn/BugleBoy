@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BugleBoy advanced editor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/advanced.css') }}">
+</head>
+<body>
+    <header>
+        <h1>BugleBoy</h1>
+        <p class="camp"></p>
+        <span class="gap"></span>
+        <p class="problem" role="status"></p>
+        <button data-action="undo" disabled>Undo</button>
+        <button data-action="redo" disabled>Redo</button>
+        <button data-action="simple">Simple editor</button>
+        <button class="primary" data-action="save" disabled>Save changes</button>
+    </header>
+    <main>
+        <div class="files"></div>
+        <div class="day" aria-label="The whole day"></div>
+        <p class="hint"></p>
+        <div class="columns">
+            <section class="panel">
+                <div class="tools"></div>
+                <table hidden>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" data-select-all aria-label="Select every call"></th>
+                            <th class="col-time">Time</th>
+                            <th>Name</th>
+                            <th class="col-sound">Bugle call</th>
+                            <th class="col-actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p class="no-calls" hidden>No calls yet. Add the first one.</p>
+            </section>
+            <section class="panel sounds-panel">
+                <div class="panel-top">
+                    <h2>Sounds</h2>
+                    <p>Listening plays on this computer, not at camp.</p>
+                </div>
+                <ul></ul>
+                <div class="adder">
+                    <span>Drop an audio file here to add a new sound</span>
+                    <button data-sound-action="add">Choose a file</button>
+                </div>
+                <input type="file" accept="audio/*" hidden>
+            </section>
+        </div>
+    </main>
+    <script type="module" src="{{ url_for('static', filename='js/advanced/index.js') }}"></script>
+</body>
+</html>

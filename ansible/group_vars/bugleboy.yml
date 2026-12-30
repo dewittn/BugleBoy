@@ -1,10 +1,9 @@
-# BugleBoy configuration
 bugleboy_user: pi
 bugleboy_group: pi
 bugleboy_install_dir: /home/pi/BugleBoy
+bugleboy_env_file: /etc/bugleboy.env
+bugleboy_port: 80
 bugleboy_admin_username: admin
-bugleboy_admin_password: bugleboy
-bugleboy_default_schedule: defualt.json
-
-# Set to true to configure Chromium kiosk mode
+bugleboy_admin_password: "{{ lookup('env', 'BUGLEBOY_ADMIN_PASSWORD') }}"
+bugleboy_default_schedule: "2023"
 bugleboy_kiosk_mode: true

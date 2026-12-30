@@ -1,0 +1,23 @@
+.keyboard { width: 800px; height: 480px; max-width: none; max-height: none; padding: 12px; border-radius: 0; background: #c3cce0; }
+.keyboard[open] { display: grid; grid-template-rows: 60px 48px minmax(0, 1fr); gap: 8px; }
+.keyboard button { background: var(--white); }
+.keyboard .primary { background: var(--navy); color: var(--white); }
+
+.keyboard-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.keyboard-top label { font-size: 18px; }
+.keyboard-top input { width: 100%; height: 60px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--white); font-size: 26px; font-weight: 700; user-select: text; -webkit-user-select: text; }
+.keyboard-top input:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--navy); }
+
+.suggestions { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.suggestions::-webkit-scrollbar { display: none; }
+.suggestions button { flex: none; padding: 0 16px; font-size: 17px; white-space: nowrap; }
+
+.keys { display: grid; grid-auto-rows: 1fr; gap: 6px; }
+.keys > div { display: flex; gap: 6px; }
+.keys > .inset { padding: 0 38px; }
+.keys button { flex: 1; min-width: 0; font-size: 23px; }
+.keys .wide { flex: 1.55; font-size: 17px; }
+.keys .finish { flex: 2; font-size: 18px; }
+.keys .space { flex: 5; font-size: 17px; }
+.shifted .keys button:not(.wide):not(.finish):not(.space) { text-transform: uppercase; }
+.shifted [data-key="shift"] { background: var(--navy); color: var(--white); }

@@ -91,7 +91,7 @@ def do_nothing():
 ## TO run the app in full screen pass "full" as an argument to the script
 ## Like this: python3 ./BugleBoy.py full
 full_screen = argv[1] if len(argv) > 1 else ""
-schedule_file = argv[2] if len(argv) > 2 else 'defualt.json'
+schedule_file = argv[2] if len(argv) > 2 else 'Default.json'
 
 ## Variables
 version = "1.2"
