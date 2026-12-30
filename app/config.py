@@ -1,45 +1,37 @@
 import os
 from pathlib import Path
 
+BASE_DIR = Path(__file__).parent.parent
+MEGABYTE = 1024 * 1024
+
 
 class Config:
-    """Base configuration."""
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'bugleboy-secret-key-change-in-production')
-
-    # Paths
-    BASE_DIR = Path(__file__).parent.parent
-    SCHEDULE_DIR = BASE_DIR / 'schedules'
+    SEED_SCHEDULE_DIR = BASE_DIR / 'schedules'
     SOUNDS_DIR = BASE_DIR / 'sounds'
+    DATA_DIR = Path(os.environ.get('DATA_DIR', BASE_DIR / 'data'))
 
-    # Default schedule file
-    DEFAULT_SCHEDULE = os.environ.get('DEFAULT_SCHEDULE', 'defualt.json')
+    DEFAULT_SCHEDULE = os.environ.get('DEFAULT_SCHEDULE', 'Default')
 
-    # Admin credentials
-    BASIC_AUTH_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
-    BASIC_AUTH_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'bugleboy')
-    BASIC_AUTH_FORCE = False  # Only protect specific routes
+    ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
+    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '')
 
-    # Audio settings
     MOCK_AUDIO = os.environ.get('MOCK_AUDIO', 'false').lower() == 'true'
-
-    # Scheduler settings
     SCHEDULER_ENABLED_ON_START = True
+    MAX_CONTENT_LENGTH = 50 * MEGABYTE
+    JSON_SORT_KEYS = False
 
 
 class DevelopmentConfig(Config):
-    """Development configuration."""
     DEBUG = True
     MOCK_AUDIO = os.environ.get('MOCK_AUDIO', 'true').lower() == 'true'
 
 
 class ProductionConfig(Config):
-    """Production configuration for Raspberry Pi."""
     DEBUG = False
     MOCK_AUDIO = False
 
 
 class TestingConfig(Config):
-    """Testing configuration."""
     TESTING = True
     MOCK_AUDIO = True
 
@@ -53,6 +45,5 @@ config = {
 
 
 def get_config():
-    """Get configuration based on environment."""
     env = os.environ.get('FLASK_ENV', 'development')
     return config.get(env, config['default'])

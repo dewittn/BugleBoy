@@ -1,0 +1,41 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: block;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #14193a;
+  --white: #fff;
+  --red: #b42318;
+  --blue: #1f5fa8;
+  --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+
+body { font-family: var(--font); font-weight: 500; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+ol, ul { list-style: none; }
+i { font-style: normal; }
+svg { display: block; }
+[hidden] { display: none !important; }
+
+dialog { margin: auto; border: 0; background: var(--white); color: var(--navy); }
+dialog::backdrop { background: rgba(20, 25, 58, .7); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  z-index: 30;
+  visibility: hidden;
+  transition: transform .18s ease-out, visibility 0s .18s;
+}
+.toast.show { visibility: visible; transition: transform .18s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast.show { transition: none; }
+}

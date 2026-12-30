@@ -1,148 +1,113 @@
-"""Background scheduler for bugle calls."""
-
-import json
 import logging
-from pathlib import Path
-from time import strftime, localtime
+from datetime import datetime
+
 from apscheduler.schedulers.background import BackgroundScheduler
+
+from ..models import ScheduleError
 
 logger = logging.getLogger('bugleboy')
 
 
-class BugleScheduler:
-    """Scheduler that checks time and plays bugle calls."""
+def minute_of_day(moment):
+    return moment.hour * 60 + moment.minute
 
+
+class BugleScheduler:
     def __init__(self):
         self._scheduler = BackgroundScheduler()
         self._enabled = True
+        self._last_minute = None
         self._last_checked = ''
-        self._schedule = []
-        self._bugle_calls = {}
-        self._schedule_dir = None
-        self._current_schedule_file = None
+        self._entries = []
+        self._sounds_by_minute = {}
+        self._problem = None
+        self._schedules = None
+        self._settings = None
         self._audio_player = None
 
-    def init_app(self, app):
-        """Initialize with Flask app context."""
-        from .audio import audio_player
-
+    def init_app(self, app, schedules, settings, audio_player):
+        self._schedules = schedules
+        self._settings = settings
         self._audio_player = audio_player
-        self._audio_player.init_app(app)
+        self._last_minute = minute_of_day(datetime.now())
+        if settings.in_use is None:
+            settings.in_use = app.config['DEFAULT_SCHEDULE']
+        self.reload()
 
-        self._schedule_dir = app.config.get('SCHEDULE_DIR')
-        default_schedule = app.config.get('DEFAULT_SCHEDULE', 'defualt.json')
+    def use(self, name):
+        self._schedules.load_schedule(name)
+        self._settings.in_use = name
+        self.reload()
 
-        self.load_schedule(default_schedule)
-
-    def load_schedule(self, filename):
-        """Load schedule from JSON file."""
-        schedule_path = Path(self._schedule_dir) / filename
-
+    def reload(self):
+        name = self._settings.in_use
         try:
-            with open(schedule_path, 'r') as f:
-                self._schedule = json.load(f)
-
-            # Build lookup dictionary
-            self._bugle_calls = {
-                entry['time']: entry['file']
-                for entry in self._schedule
-            }
-
-            self._current_schedule_file = filename
-            logger.info(f'Loaded schedule: {filename} ({len(self._schedule)} entries)')
-
-        except Exception as e:
-            logger.error(f'Failed to load schedule {filename}: {e}')
-            self._schedule = []
-            self._bugle_calls = {}
+            entries = self._schedules.load_schedule(name)
+        except ScheduleError as error:
+            logger.error('Failed to load schedule %s: %s', name, error)
+            self._entries, self._sounds_by_minute, self._problem = [], {}, str(error)
+            return
+        self._entries = entries
+        self._sounds_by_minute = {entry.minutes: entry.file for entry in entries}
+        self._problem = None
+        logger.info('Loaded schedule: %s (%d entries)', name, len(entries))
 
     def start(self):
-        """Start the scheduler."""
-        if not self._scheduler.running:
-            # Check every second
-            self._scheduler.add_job(
-                self._check_time,
-                'interval',
-                seconds=1,
-                id='bugle_check'
-            )
-            self._scheduler.start()
-            logger.info('Bugle scheduler started')
-
-    def stop(self):
-        """Stop the scheduler."""
         if self._scheduler.running:
-            self._scheduler.shutdown()
-            logger.info('Bugle scheduler stopped')
+            return
+        self._scheduler.add_job(self._check_time, 'interval', seconds=1, id='bugle_check', coalesce=True)
+        self._scheduler.start()
+        logger.info('Bugle scheduler started')
 
     def _check_time(self):
-        """Check if a bugle should be played (runs every second)."""
-        seconds = strftime('%S', localtime())
-
-        # Only check at the start of each minute
-        if seconds != '00':
+        now = datetime.now()
+        minute = minute_of_day(now)
+        if minute == self._last_minute:
             return
-
+        self._last_minute = minute
         if not self._enabled:
             return
-
-        current = strftime('%I:%M %p', localtime())
-        self._last_checked = current
-
-        bugle_call = self._bugle_calls.get(current)
-        if bugle_call:
-            try:
-                self._audio_player.play(bugle_call)
-            except Exception as e:
-                logger.error(f'Failed to play bugle call: {e}')
+        self._last_checked = now.strftime('%I:%M %p')
+        sound = self._sounds_by_minute.get(minute)
+        if sound is None:
+            return
+        try:
+            self._audio_player.play(sound)
+        except Exception:
+            logger.exception('Failed to play bugle call: %s', sound)
 
     def toggle(self):
-        """Toggle enabled state."""
-        self._enabled = not self._enabled
-        state = 'ON' if self._enabled else 'OFF'
-        logger.info(f'Bugle calls set to: {state}')
+        if self._enabled:
+            self.disable()
+        else:
+            self.enable()
 
     def enable(self):
-        """Enable bugle calls."""
         self._enabled = True
-        logger.info('Bugle calls enabled')
+        logger.info('Bugle calls set to: ON')
 
     def disable(self):
-        """Disable bugle calls."""
         self._enabled = False
-        logger.info('Bugle calls disabled')
+        logger.info('Bugle calls set to: OFF')
 
     @property
     def enabled(self):
-        """Check if scheduler is enabled."""
         return self._enabled
 
     @property
     def last_checked(self):
-        """Get last checked time."""
         return self._last_checked
 
+    @property
+    def in_use(self):
+        return self._settings.in_use
+
+    @property
+    def problem(self):
+        return self._problem
+
     def get_schedule(self):
-        """Get current schedule."""
-        return self._schedule
-
-    def get_sounds(self):
-        """Get available sounds."""
-        if self._audio_player:
-            return self._audio_player.get_sounds()
-        return []
-
-    def get_schedule_files(self):
-        """Get list of available schedule files."""
-        if not self._schedule_dir:
-            return []
-
-        schedule_dir = Path(self._schedule_dir)
-        if not schedule_dir.exists():
-            return []
-
-        return [f.name for f in schedule_dir.glob('*.json')]
+        return list(self._entries)
 
 
-# Global instance
 bugle_scheduler = BugleScheduler()

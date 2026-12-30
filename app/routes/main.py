@@ -1,11 +1,24 @@
-"""Main UI routes."""
+import socket
 
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
+
+from ..access import is_touchscreen
+
+HTTP_PORT = '80'
 
 main_bp = Blueprint('main', __name__)
 
 
+def remote_address():
+    port = request.environ.get('SERVER_PORT', HTTP_PORT)
+    return socket.gethostname() + ('' if port == HTTP_PORT else f':{port}')
+
+
 @main_bp.route('/')
 def index():
-    """Main kiosk interface."""
-    return render_template('index.html')
+    return render_template('index.html', is_touchscreen=is_touchscreen(), remote_address=remote_address())
+
+
+@main_bp.route('/advanced')
+def advanced():
+    return render_template('advanced.html')
