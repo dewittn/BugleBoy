@@ -37,6 +37,8 @@
       synchronize:
         src: ../
         dest: "{{ bugleboy_install_dir }}/"
+        owner: no
+        group: no
         rsync_opts:
           - "--exclude=.git"
           - "--exclude=__pycache__"
