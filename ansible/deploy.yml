@@ -34,8 +34,9 @@
         mode: '0755'
 
     - name: Copy application files
+      become: false
       synchronize:
-        src: ../
+        src: "{{ playbook_dir }}/../"
         dest: "{{ bugleboy_install_dir }}/"
         owner: no
         group: no
