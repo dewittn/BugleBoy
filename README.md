@@ -6,82 +6,70 @@ BugleBoy plays bugle calls on a schedule, designed for [Camp Frank A. Day](https
 
 ## Versions
 
-- **Web Application** (`app/`) - Flask-based web app with admin interface (recommended)
+- **Web Application** (`app/`) - Touchscreen interface plus an editor for a full computer (recommended)
 - **Legacy Apps** (`legacy/`) - Original GUIZero and Small Basic implementations
 
 ## Quick Start (Docker)
 
-The easiest way to run BugleBoy for development:
-
 ```bash
-docker-compose up
+docker-compose up --build
 ```
 
-Then open:
-- Main UI: http://localhost:5000
-- Admin: http://localhost:5000/admin (username: `admin`, password: `bugleboy`)
+Then open http://localhost:5000 and sign in as `admin` / `bugleboy`. Those credentials are set in `docker-compose.yml` for development only.
+
+## Using It
+
+| Address | What it is for |
+|---------|----------------|
+| `http://bugle-boy` | The 800x480 touchscreen interface: next call, play a sound, turn bugles on or off, edit calls |
+| `http://bugle-boy/advanced` | The computer editor: drag calls along the day, edit in a table, manage schedules, replace sounds |
+
+- **The touchscreen needs no password.** Every other device has to sign in. With no `ADMIN_PASSWORD` set, remote access is closed and only the touchscreen works.
+- **Playing a sound on the main screen plays it at camp**, wherever the page is open. Listening in the computer editor plays on your own computer.
+- **Replacing a sound keeps the original.** Uploads are converted to MP3 and can be matched to the volume of the sound they replace. "Put original back" undoes it.
+- **Two people editing:** the second save is refused rather than overwriting the first.
 
 ## Raspberry Pi Installation
 
-### Prerequisites
+Use Ansible (see `ansible/README.md`), or install by hand:
 
 ```bash
-# Install Python 3 and VLC
-sudo apt update
-sudo apt install python3 python3-pip vlc
-
-# Install Python dependencies
+sudo apt install python3 python3-pip vlc ffmpeg curl
 pip3 install -r requirements-pi.txt
-```
 
-### Running the Web Application
+sudo tee /etc/bugleboy.env >/dev/null << 'EOF'
+FLASK_ENV=production
+PORT=80
+ADMIN_PASSWORD="choose-a-password"
+DEFAULT_SCHEDULE=2023
+EOF
+sudo chmod 600 /etc/bugleboy.env
 
-```bash
-# Development mode
-python3 run.py
-
-# Production mode
-FLASK_ENV=production python3 run.py
-```
-
-### Running as a Service
-
-```bash
-# Copy service file
 sudo cp bugleboy.service /etc/systemd/system/
+sudo systemctl enable --now bugleboy
 
-# Edit the service file to set your admin password
-sudo nano /etc/systemd/system/bugleboy.service
-
-# Enable and start
-sudo systemctl enable bugleboy
-sudo systemctl start bugleboy
-
-# Check status
-sudo systemctl status bugleboy
-```
-
-### Kiosk Mode Setup
-
-To run Chromium in kiosk mode pointing to BugleBoy:
-
-```bash
-chmod +x kiosk-setup.sh
 ./kiosk-setup.sh
 sudo reboot
 ```
 
-## Web Application Features
+The service runs as `pi`. `AmbientCapabilities=CAP_NET_BIND_SERVICE` in the unit file is what lets it use port 80.
 
-- **Main Interface**: 800x480 touch-friendly display showing schedule and controls
-- **Admin Interface**: Password-protected schedule management at `/admin`
-- **Background Scheduler**: Plays bugle calls automatically at scheduled times
-- **Manual Controls**: Play any sound on demand, toggle scheduler on/off
-- **System Controls**: Restart/shutdown buttons for the Raspberry Pi
+Don't run the legacy app and the web app together: both would play every call, and the Pi's sound output only accepts one program at a time.
 
-## Schedule Management
+## Your Data
 
-Schedules are JSON files in the `schedules/` directory:
+Everything changed through the app is stored in `data/`, which is not in git and is never touched by a deploy:
+
+| Path | Contents |
+|------|----------|
+| `data/schedules/` | Schedules, copied from `schedules/` the first time the app runs |
+| `data/sounds/` | Replaced and added sounds |
+| `data/settings.json` | The schedule in use, and which sounds are replaced |
+| `data/analysis.json` | Cached lengths and waveforms, safe to delete |
+
+Back up this folder to keep a camp's changes. Editing `schedules/` in the repo only affects new installs.
+
+Schedule files are lists of calls:
 
 ```json
 [
@@ -90,64 +78,29 @@ Schedules are JSON files in the `schedules/` directory:
 ]
 ```
 
-Edit schedules through the admin interface at `/admin`, or modify the JSON files directly.
-
-## Available Sounds
-
-- Reveille
-- FirstCall
-- Assembly
-- Recall
-- MessCall
-- Quarters
-- Taps
+`file` is a sound's key: `Reveille`, `FirstCall`, `Assembly`, `Recall`, `MessCall`, `Quarters`, `Taps`, `Retreat`, or the name of a sound you added. Retreat appears on the touchscreen once the schedule in use has a call that plays it.
 
 ## Configuration
-
-Environment variables:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `FLASK_ENV` | `development` or `production` | `development` |
-| `MOCK_AUDIO` | Skip VLC playback (for testing) | `false` |
-| `ADMIN_USERNAME` | Admin login username | `admin` |
-| `ADMIN_PASSWORD` | Admin login password | `bugleboy` |
-| `DEFAULT_SCHEDULE` | Schedule file to load | `defualt.json` |
+| `HOST` / `PORT` | Address to listen on | `0.0.0.0` / `5000` |
+| `ADMIN_USERNAME` | Username for remote access | `admin` |
+| `ADMIN_PASSWORD` | Password for remote access | none, which closes remote access |
+| `DEFAULT_SCHEDULE` | Schedule to use on the first run | `Default` |
+| `DATA_DIR` | Where changes are stored | `data/` |
+| `MOCK_AUDIO` | Skip VLC playback | `true` in development |
 
 ## Legacy Applications
 
 The original implementations are in the `legacy/` folder. See `legacy/README.md` for details.
 
-## Project Structure
-
-```
-BugleBoy/
-├── app/                    # Flask web application
-│   ├── routes/             # API and web routes
-│   ├── services/           # Audio and scheduler services
-│   ├── templates/          # HTML templates
-│   └── static/             # CSS and JavaScript
-├── ansible/                # Ansible deployment playbook
-├── legacy/                 # Original GUI and Small Basic apps
-├── schedules/              # JSON schedule files
-├── sounds/                 # MP3 sound files
-├── tests/                  # Test suite
-├── run.py                  # Web app entry point
-├── Dockerfile              # Docker configuration
-├── docker-compose.yml      # Docker Compose setup
-└── bugleboy.service        # Systemd service file
-```
-
 ## Development
 
 ```bash
-# Run with Docker (recommended)
-docker-compose up
-
-# Run tests
-pip install -r requirements-dev.txt
-pytest tests/
-
-# View logs
-docker-compose logs -f
+docker-compose run --rm web sh -c "pip install -r requirements-dev.txt && pytest tests && flake8 --max-line-length 120 app tests"
+npm test
 ```
+
+`npm test` uses Node's built-in test runner, so there is nothing to install.

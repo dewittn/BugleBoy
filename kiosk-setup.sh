@@ -1,26 +1,19 @@
 #!/bin/bash
-# BugleBoy Kiosk Mode Setup Script
-# Run this on the Raspberry Pi to configure kiosk mode
-
 set -e
 
-echo "=== BugleBoy Kiosk Setup ==="
+project_dir="$(cd "$(dirname "$0")" && pwd)"
+autostart_dir="$HOME/.config/lxsession/LXDE-pi"
 
-# Create autostart directory if it doesn't exist
-mkdir -p ~/.config/lxsession/LXDE-pi
+mkdir -p "$autostart_dir"
+if [ -f "$autostart_dir/autostart" ]; then
+  cp "$autostart_dir/autostart" "$autostart_dir/autostart.backup"
+fi
 
-# Create autostart file for kiosk mode
-echo "Configuring Chromium kiosk mode..."
-cat > ~/.config/lxsession/LXDE-pi/autostart << 'EOF'
+cat > "$autostart_dir/autostart" << EOF
 @lxpanel --profile LXDE-pi
 @pcmanfm --desktop --profile LXDE-pi
-@chromium-browser --kiosk --noerrdialogs --disable-infobars --disable-session-crashed-bubble --disable-restore-session-state http://localhost:5000
+@xscreensaver -no-splash
+@$project_dir/kiosk.sh http://localhost
 EOF
 
-echo "Kiosk mode configured!"
-echo ""
-echo "To start BugleBoy on boot, run:"
-echo "  sudo systemctl enable bugleboy"
-echo "  sudo systemctl start bugleboy"
-echo ""
-echo "Reboot to apply changes."
+echo "Kiosk mode configured. Reboot to apply it."

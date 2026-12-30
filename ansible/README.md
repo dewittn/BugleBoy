@@ -18,37 +18,27 @@ Deploy BugleBoy to a Raspberry Pi using Ansible.
 
 ## Configuration
 
-Edit `group_vars/bugleboy.yml` to customize:
+Settings are in `group_vars/bugleboy.yml`. The remote-access password comes from the `BUGLEBOY_ADMIN_PASSWORD` environment variable, and the deploy stops if it is missing.
 
-```yaml
-bugleboy_admin_username: admin
-bugleboy_admin_password: your-secure-password
-bugleboy_default_schedule: defualt.json
-bugleboy_kiosk_mode: true
-```
+`bugleboy_default_schedule` only matters on the first deploy. After that the app remembers the schedule chosen in it.
 
 ## Usage
 
-1. Ensure your Pi is accessible via SSH as `bugle-boy`:
+```bash
+cd ansible
+read -rs BUGLEBOY_ADMIN_PASSWORD && export BUGLEBOY_ADMIN_PASSWORD
+ansible-playbook -i inventory.ini deploy.yml
+```
 
-   ```bash
-   # Add to /etc/hosts or use IP address
-   ssh pi@bugle-boy
-   ```
+### Switching from the legacy app
 
-2. Deploy the web application:
+The first deploy replaces `~/.config/lxsession/LXDE-pi/autostart`, which is what starts the legacy app, and keeps a backup beside it. The legacy app keeps running until the Pi restarts, and both would play calls until then, so restart straight after deploying:
 
-   ```bash
-   cd ansible
-   ansible-playbook -i inventory.ini deploy.yml
-   ```
+```bash
+ssh pi@bugle-boy 'sudo reboot'
+```
 
-3. Or with a specific password:
-
-   ```bash
-   ansible-playbook -i inventory.ini deploy.yml \
-     -e "bugleboy_admin_password=mysecretpassword"
-   ```
+To go back, disable the service with `sudo systemctl disable --now bugleboy`, restore the autostart backup, and restart. The legacy app's own folder is not touched.
 
 ### Legacy GUI Application
 
@@ -68,10 +58,10 @@ ansible-playbook -i inventory.ini remove-legacy.yml
 
 ### deploy.yml (Web Application)
 
-1. Installs Python 3, pip, and VLC
-2. Copies application files to `/home/pi/BugleBoy`
+1. Installs Python 3, pip, VLC and ffmpeg
+2. Copies application files to `/home/pi/BugleBoy`, leaving its `data/` folder alone
 3. Installs Python dependencies
-4. Creates and enables systemd service
+4. Writes `/etc/bugleboy.env`, then creates and enables the systemd service on port 80
 5. Configures Chromium kiosk mode (optional)
 
 ### deploy-legacy.yml (GUI Application)
@@ -91,8 +81,8 @@ ansible-playbook -i inventory.ini remove-legacy.yml
 ## Post-Deployment
 
 ### Web Application
-- Main UI: http://bugle-boy:5000
-- Admin: http://bugle-boy:5000/admin
+- Touchscreen interface: http://bugle-boy
+- Computer editor: http://bugle-boy/advanced
 
 ### Legacy GUI
 - Runs automatically on desktop login
