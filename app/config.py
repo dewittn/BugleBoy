@@ -16,6 +16,7 @@ class Config:
     ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '')
 
     MOCK_AUDIO = os.environ.get('MOCK_AUDIO', 'false').lower() == 'true'
+    AUDIO_DEVICE = os.environ.get('AUDIO_DEVICE', '')
     SCHEDULER_ENABLED_ON_START = True
     MAX_CONTENT_LENGTH = 50 * MEGABYTE
     JSON_SORT_KEYS = False

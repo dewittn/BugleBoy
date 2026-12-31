@@ -23,6 +23,7 @@ The app is at `http://localhost:5000` (admin/bugleboy in development).
 
 - **The Pi runs Raspbian Buster: Python 3.7 and Chromium 92.** No walrus operator or `X | Y` types in Python. In `kiosk.css` and `static/js`, nothing newer than Chromium 92: no `:has()`, CSS nesting, `color-mix()`, container queries or `popover`.
 - **The Pi's sound output takes one program at a time.** Only the server plays sound on the Pi. The touchscreen page never does.
+- **The speakers are on the Pi's headphone jack.** The service starts outside the desktop, so it can't use the desktop's PulseAudio, and the ALSA default is HDMI. `AUDIO_DEVICE` names the jack directly. VLC still reports "playing" when the device is wrong, so the log can't confirm sound came out.
 - **A missed bugle is the worst failure.** The scheduler plays a call at any second of its minute, and a sound that fails must not stop it.
 - **800x480 touchscreen, no keyboard.** Touch targets are at least 44px and text at least 15px.
 

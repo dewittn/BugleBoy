@@ -22,6 +22,8 @@ Settings are in `group_vars/bugleboy.yml`. The remote-access password comes from
 
 `bugleboy_default_schedule` only matters on the first deploy. After that the app remembers the schedule chosen in it.
 
+`bugleboy_audio_device` is the headphone jack. For HDMI, use `plughw:CARD=b1,DEV=0`.
+
 ## Usage
 
 ```bash

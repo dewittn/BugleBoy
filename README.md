@@ -41,6 +41,7 @@ sudo tee /etc/bugleboy.env >/dev/null << 'EOF'
 FLASK_ENV=production
 PORT=80
 ADMIN_PASSWORD="choose-a-password"
+AUDIO_DEVICE=plughw:CARD=Headphones,DEV=0
 DEFAULT_SCHEDULE=2023
 EOF
 sudo chmod 600 /etc/bugleboy.env
@@ -90,6 +91,7 @@ Schedule files are lists of calls:
 | `ADMIN_PASSWORD` | Password for remote access | none, which closes remote access |
 | `DEFAULT_SCHEDULE` | Schedule to use on the first run | `Default` |
 | `DATA_DIR` | Where changes are stored | `data/` |
+| `AUDIO_DEVICE` | ALSA device to play through. `aplay -L` lists them | VLC's default |
 | `MOCK_AUDIO` | Skip VLC playback | `true` in development |
 
 ## Legacy Applications

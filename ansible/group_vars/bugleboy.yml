@@ -6,4 +6,5 @@ bugleboy_port: 80
 bugleboy_admin_username: admin
 bugleboy_admin_password: "{{ lookup('env', 'BUGLEBOY_ADMIN_PASSWORD') }}"
 bugleboy_default_schedule: "2023"
+bugleboy_audio_device: plughw:CARD=Headphones,DEV=0
 bugleboy_kiosk_mode: true
