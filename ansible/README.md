@@ -18,7 +18,7 @@ Deploy BugleBoy to a Raspberry Pi using Ansible.
 
 ## Configuration
 
-Settings are in `group_vars/bugleboy.yml`. The remote-access password comes from the `BUGLEBOY_ADMIN_PASSWORD` environment variable, and the deploy stops if it is missing.
+Settings are in `group_vars/bugleboy.yml`. `deploy.yml` asks for the remote-access password and stops if it is empty. Whatever you enter becomes the password, so enter the current one to keep it.
 
 `bugleboy_default_schedule` only matters on the first deploy. After that the app remembers the schedule chosen in it.
 
@@ -28,7 +28,6 @@ Settings are in `group_vars/bugleboy.yml`. The remote-access password comes from
 
 ```bash
 cd ansible
-read -rs BUGLEBOY_ADMIN_PASSWORD && export BUGLEBOY_ADMIN_PASSWORD
 ansible-playbook -i inventory.ini deploy.yml
 ```
 

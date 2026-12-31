@@ -3,11 +3,16 @@
   hosts: bugleboy
   become: yes
 
+  vars_prompt:
+    - name: bugleboy_admin_password
+      prompt: BugleBoy admin password
+      private: yes
+
   tasks:
     - name: Check that a password was given
       assert:
         that: bugleboy_admin_password | length > 0
-        fail_msg: Set BUGLEBOY_ADMIN_PASSWORD before deploying
+        fail_msg: Enter the admin password when asked
 
     - name: Update apt cache
       apt:
