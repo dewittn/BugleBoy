@@ -8,7 +8,8 @@ from ..services.scheduler import bugle_scheduler
 
 def current_status():
     now = datetime.now()
-    versions = [current_app.config['BOOT_ID'], current_app.extensions['settings'].version,
+    settings = current_app.extensions['settings']
+    versions = [current_app.config['BOOT_ID'], settings.version,
                 current_app.extensions['schedules'].version]
     return {
         'seconds': now.hour * 3600 + now.minute * 60 + now.second,
@@ -17,5 +18,6 @@ def current_status():
         'inUse': bugle_scheduler.in_use,
         'problem': bugle_scheduler.problem,
         'playing': audio_player.now_playing(),
+        'theme': settings.theme,
         'version': '.'.join(str(version) for version in versions),
     }

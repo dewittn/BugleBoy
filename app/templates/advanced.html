@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BugleBoy advanced editor</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/advanced.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
 </head>
 <body>
     <header>
@@ -14,6 +15,7 @@
         <p class="problem" role="status"></p>
         <button data-action="undo" disabled>Undo</button>
         <button data-action="redo" disabled>Redo</button>
+        <label class="theme-choice">Theme <select name="theme"></select></label>
         <button data-action="simple">Simple editor</button>
         <button class="primary" data-action="save" disabled>Save changes</button>
     </header>

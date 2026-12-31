@@ -23,7 +23,7 @@ function banner() {
   const next = nextCall(callsInUse(), nowMinutes());
   if (!next) return `<div class="next"><div><b>No calls in ${escapeHtml(state.status.inUse ?? 'this schedule')}</b></div></div>`;
   const label = state.sounds[next.call.sound]?.label ?? next.call.sound;
-  return `<div class="next"><div><b>${escapeHtml(next.call.name)}</b>
+  return `<div class="next upcoming"><div><b>${escapeHtml(next.call.name)}</b>
     <small>${next.isTomorrow ? 'Tomorrow, ' : ''}${formatTimeWithPeriod(next.call.minutes)}, ${escapeHtml(label)}</small></div>
     <p class="far">in <span data-tick="wait"></span></p></div>`;
 }

@@ -1,5 +1,6 @@
 import { escapeHtml } from '../html.js';
 import { skyColors } from '../sky.js';
+import { themeName } from '../themes.js';
 import { MINUTES_PER_DAY, clampToDay, formatTime, formatTimeWithPeriod, wrapToDay } from '../time.js';
 import { editedCalls, moveDraft, state } from './state.js';
 
@@ -18,9 +19,15 @@ const KEY_STEPS = { ArrowLeft: -1, ArrowRight: 1, PageDown: -60, PageUp: 60 };
 let isDragging = false;
 export const tapeIsDragging = () => isDragging;
 
-const skyStrip = buildSkyStrip();
+const skyStrips = {};
 
-function buildSkyStrip() {
+function skyStrip() {
+  const theme = themeName();
+  if (!skyStrips[theme]) skyStrips[theme] = buildSkyStrip(theme);
+  return skyStrips[theme];
+}
+
+function buildSkyStrip(theme) {
   const bandWidth = BAND_MINUTES * PIXELS_PER_MINUTE;
   const bands = [];
   const ticks = [];
@@ -33,7 +40,7 @@ function buildSkyStrip() {
     if (t % 60 === 0) hours.push(`<i class="hour" style="left:${t * PIXELS_PER_MINUTE}px;color:${ink}">${formatTime(wrapToDay(t))}</i>`);
   }
   const style = document.createElement('style');
-  style.textContent = `.tape .sky{left:${-MARGIN_MINUTES * PIXELS_PER_MINUTE}px;
+  style.textContent = `[data-theme="${theme}"] .tape .sky{left:${-MARGIN_MINUTES * PIXELS_PER_MINUTE}px;
     width:${(MINUTES_PER_DAY + 2 * MARGIN_MINUTES) * PIXELS_PER_MINUTE}px;
     background:linear-gradient(90deg,${ticks.join()}) 0 100%/100% 12px no-repeat,linear-gradient(90deg,${bands.join()})}`;
   document.head.append(style);
@@ -58,7 +65,7 @@ export function tape() {
   const { minutes } = state.draft;
   return `<div class="tape" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="${MINUTES_PER_DAY - 1}"
     aria-valuenow="${minutes}" aria-valuetext="${formatTimeWithPeriod(minutes)}">
-    <div class="strip" style="transform:${stripTransform(minutes)}">${skyStrip}${flags()}</div><i class="needle"></i></div>`;
+    <div class="strip" style="transform:${stripTransform(minutes)}">${skyStrip()}${flags()}</div><i class="needle"></i></div>`;
 }
 
 const snap = (minutes) => Math.min(MINUTES_PER_DAY - SNAP_MINUTES, Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES);

@@ -41,6 +41,7 @@ export const api = {
   status: () => request('GET', 'status'),
   library: () => request('GET', 'library'),
   setEnabled: (enabled) => request('POST', 'toggle', { enabled }),
+  setTheme: (theme) => request('PUT', 'theme', { theme }),
   play: (key) => request('POST', `play/${encodeURIComponent(key)}`),
   stop: () => request('POST', 'stop'),
   system: (action) => request('POST', `system/${action}`),

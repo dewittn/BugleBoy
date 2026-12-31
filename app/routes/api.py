@@ -33,6 +33,17 @@ def toggle():
     return jsonify(current_status())
 
 
+@api_bp.route('/theme', methods=['PUT'])
+def theme():
+    body = request.get_json(silent=True)
+    wanted = body.get('theme') if isinstance(body, dict) else None
+    try:
+        current_app.extensions['settings'].theme = wanted
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(current_status())
+
+
 @api_bp.route('/play/<sound_name>', methods=['POST'])
 def play(sound_name):
     from ..services.audio import audio_player

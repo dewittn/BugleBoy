@@ -1,14 +1,9 @@
-const NAVY = [20, 25, 58];
+import { currentTheme } from './themes.js';
+import { MINUTES_PER_DAY } from './time.js';
+
 const WHITE = [255, 255, 255];
 const OVERCAST = [190, 194, 204];
-const LAST_MINUTE = 1439;
-
-const SKY_STOPS = [
-  [0, [20, 27, 61]], [300, [38, 47, 102]], [370, [125, 90, 148]], [410, [240, 146, 124]], [450, [251, 185, 138]],
-  [510, [252, 223, 174]], [570, [217, 238, 242]], [660, [174, 220, 240]], [780, [132, 200, 234]],
-  [930, [151, 208, 234]], [1000, [246, 220, 154]], [1065, [249, 185, 95]], [1130, [238, 132, 88]],
-  [1190, [182, 90, 120]], [1245, [102, 71, 138]], [1300, [51, 58, 120]], [1360, [28, 36, 82]], [1440, [20, 27, 61]],
-];
+const LAST_MINUTE = MINUTES_PER_DAY - 1;
 
 const toCss = (color) => `rgb(${color.join(',')})`;
 const mix = (from, to, amount) => from.map((channel, i) => Math.round(channel + (to[i] - channel) * amount));
@@ -27,13 +22,17 @@ function contrast(a, b) {
 }
 
 function skyAt(minutes) {
-  const next = SKY_STOPS.findIndex(([at]) => at > minutes);
-  const [startsAt, from] = SKY_STOPS[next - 1];
-  const [endsAt, to] = SKY_STOPS[next];
+  const { stops } = currentTheme();
+  const next = stops.findIndex(([at]) => at > minutes);
+  const [startsAt, from] = stops[next - 1];
+  const [endsAt, to] = stops[next];
   return mix(from, to, (minutes - startsAt) / (endsAt - startsAt));
 }
 
-const inkOn = (color) => (contrast(color, WHITE) > contrast(color, NAVY) ? WHITE : NAVY);
+function inkOn(color) {
+  const { dark } = currentTheme();
+  return contrast(color, WHITE) > contrast(color, dark) ? WHITE : dark;
+}
 
 export function skyColors(minutes) {
   const sky = skyAt(Math.min(LAST_MINUTE, minutes));
@@ -45,14 +44,41 @@ export function skyStyle(minutes) {
   return `--sky:${sky};--on:${ink}`;
 }
 
-export function frameColors(minutes, isOvercast) {
+export function dayGradient({ stops }) {
+  const colors = stops.map(([minutes, color]) => `${toCss(color)} ${(minutes / MINUTES_PER_DAY * 100).toFixed(2)}%`);
+  return `linear-gradient(90deg,${colors.join()})`;
+}
+
+function skyFrame(minutes, isOvercast) {
   const background = isOvercast ? OVERCAST : skyAt(Math.min(LAST_MINUTE, minutes));
   const ink = inkOn(background);
-  const surface = ink === WHITE ? mix(background, NAVY, 0.45) : mix(background, WHITE, 0.55);
+  const surface = ink === WHITE ? mix(background, currentTheme().dark, 0.45) : mix(background, WHITE, 0.55);
   return {
-    '--bg': toCss(background),
-    '--ink': toCss(ink),
-    '--surface': toCss(surface),
-    '--press': toCss(mix(background, ink, 0.4)),
+    bg: toCss(background),
+    ink: toCss(ink),
+    surface: toCss(surface),
+    onSurface: toCss(ink),
+    press: toCss(mix(background, ink, 0.4)),
+    banner: toCss(ink),
+    onBanner: toCss(background),
+  };
+}
+
+function frameAt(minutes, isOvercast) {
+  const { frame, overcast } = currentTheme();
+  if (!frame) return skyFrame(minutes, isOvercast);
+  return isOvercast ? overcast : frame(minutes);
+}
+
+export function frameColors(minutes, isOvercast) {
+  const { bg, ink, surface, onSurface, press, banner, onBanner } = frameAt(minutes, isOvercast);
+  return {
+    '--bg': bg,
+    '--ink': ink,
+    '--surface': surface,
+    '--on-surface': onSurface,
+    '--press': press,
+    '--banner': banner,
+    '--on-banner': onBanner,
   };
 }

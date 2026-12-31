@@ -1,12 +1,17 @@
 import socket
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, current_app, render_template, request
 
 from ..access import is_touchscreen
 
 HTTP_PORT = '80'
 
 main_bp = Blueprint('main', __name__)
+
+
+@main_bp.context_processor
+def page_theme():
+    return {'theme': current_app.extensions['settings'].theme}
 
 
 def remote_address():

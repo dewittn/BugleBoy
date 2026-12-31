@@ -8,10 +8,12 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --navy: #14193a;
+  --dark: #14193a;
   --white: #fff;
   --red: #b42318;
   --blue: #1f5fa8;
+  --accent: #14193a;
+  --backdrop: rgba(20, 25, 58, .7);
   --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 }
 
@@ -24,8 +26,8 @@ i { font-style: normal; }
 svg { display: block; }
 [hidden] { display: none !important; }
 
-dialog { margin: auto; border: 0; background: var(--white); color: var(--navy); }
-dialog::backdrop { background: rgba(20, 25, 58, .7); }
+dialog { margin: auto; border: 0; background: var(--white); color: var(--dark); }
+dialog::backdrop { background: var(--backdrop); }
 
 .toast {
   position: fixed;

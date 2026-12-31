@@ -10,6 +10,7 @@ import {
   callsInUse, callsWithDraft, clearDraft, draftIsDirty, draftProblem, editedCalls, isNewCall, moveDraft,
   selectCall, startNewCall, state,
 } from './state.js';
+import { openThemePicker } from './theme-picker.js';
 
 const MAX_SCHEDULE_NAME = 30;
 const { touchscreen, address } = document.body.dataset;
@@ -180,6 +181,7 @@ const actions = {
     render();
   }),
   advanced: ifDraftCanLeave(openAdvanced),
+  theme: () => openThemePicker((name) => command(api.setTheme(name))),
   schedules: ifDraftCanLeave(chooseSchedule),
   pick: ifDraftCanLeave((index) => { selectCall(Number(index)); render(); }),
   add: ifDraftCanLeave(() => { startNewCall(nowMinutes()); render(); }),

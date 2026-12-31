@@ -50,6 +50,13 @@ export class CallTable {
     this.#element.hidden = calls.length === 0;
   }
 
+  repaint() {
+    [...this.#body.children].forEach((row) => {
+      const { minutes } = this.#store.find(Number(row.dataset.id));
+      row.querySelector('[data-field=time]').style.cssText = skyStyle(minutes);
+    });
+  }
+
   focusName(id) {
     const row = this.#rowOf(id);
     row.scrollIntoView({ block: 'center' });

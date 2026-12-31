@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=800">
     <title>BugleBoy</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/kiosk.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/keyboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
 </head>
 <body data-touchscreen="{{ 'true' if is_touchscreen else 'false' }}" data-address="{{ remote_address }}">
     <div id="app"></div>
