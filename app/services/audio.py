@@ -5,6 +5,12 @@ import time
 logger = logging.getLogger('bugleboy')
 
 
+def output_options(device):
+    if not device:
+        return []
+    return ['--aout=alsa', f'--alsa-audio-device={device}']
+
+
 class AudioPlayer:
     def __init__(self):
         self._mock_mode = True
@@ -24,9 +30,10 @@ class AudioPlayer:
             return
         import vlc
         self._vlc = vlc
-        self._instance = vlc.Instance()
+        device = app.config['AUDIO_DEVICE']
+        self._instance = vlc.Instance(*output_options(device))
         self._player = self._instance.media_player_new()
-        logger.info('VLC audio player initialized')
+        logger.info('VLC audio player initialized, playing through %s', device or 'the default output')
 
     def play(self, name):
         if name not in self._library.keys():

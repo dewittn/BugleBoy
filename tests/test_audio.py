@@ -1,9 +1,10 @@
+import sys
 from types import SimpleNamespace
 
 import pytest
 
 from app.services import audio as audio_module
-from app.services.audio import AudioPlayer
+from app.services.audio import AudioPlayer, output_options
 
 STATES = SimpleNamespace(Playing='playing', Ended='ended', Stopped='stopped', Error='error')
 
@@ -52,6 +53,19 @@ def vlc_player(player):
     player._instance = SimpleNamespace(media_new=lambda path: path)
     player._player = FakeVlcPlayer()
     return player
+
+
+@pytest.mark.parametrize('device, options', [
+    ('', []),
+    ('plughw:CARD=Headphones,DEV=0', ['--aout=alsa', '--alsa-audio-device=plughw:CARD=Headphones,DEV=0']),
+])
+def test_vlc_is_sent_to_the_configured_device(monkeypatch, device, options):
+    given = []
+    fake_instance = SimpleNamespace(media_player_new=FakeVlcPlayer)
+    fake_vlc = SimpleNamespace(State=STATES, Instance=lambda *args: given.extend(args) or fake_instance)
+    monkeypatch.setitem(sys.modules, 'vlc', fake_vlc)
+    AudioPlayer().init_app(SimpleNamespace(config={'MOCK_AUDIO': False, 'AUDIO_DEVICE': device}), FakeLibrary())
+    assert given == options == output_options(device)
 
 
 def test_mock_playback_ends_after_the_sound(player, monkeypatch):
