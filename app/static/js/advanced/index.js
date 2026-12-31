@@ -3,6 +3,7 @@ import { nowMinutes, syncClock } from '../clock.js';
 import { ask, dialogForm, openDialog, showToast, whenClosed } from '../dialogs.js';
 import { escapeHtml, plural } from '../html.js';
 import { nextCall } from '../schedule.js';
+import { THEMES, applyTheme, themeName } from '../themes.js';
 import { formatTimeWithPeriod } from '../time.js';
 import { DayStrip } from './day.js';
 import { listen, showListening } from './listening.js';
@@ -85,6 +86,18 @@ function drawClock() {
   day.drawNow();
 }
 
+function drawThemeChoice() {
+  const choices = Object.entries(THEMES).map(([name, { label }]) => `<option value="${name}">${label}</option>`);
+  find('[name=theme]').innerHTML = choices.join('');
+  find('[name=theme]').value = themeName();
+}
+
+function repaint() {
+  find('[name=theme]').value = themeName();
+  table.repaint();
+  day.draw();
+}
+
 function draw() {
   drawBar();
   drawTabs();
@@ -102,6 +115,7 @@ function applyStatus(status) {
   camp.status = status;
   camp.isOnline = true;
   syncClock(status.seconds);
+  if (applyTheme(status.theme)) repaint();
 }
 
 async function reloadSounds() {
@@ -229,6 +243,15 @@ async function useCurrentSchedule() {
   }
 }
 
+async function changeTheme(name) {
+  try {
+    applyStatus(await api.setTheme(name));
+  } catch (error) {
+    find('[name=theme]').value = themeName();
+    showToast(error.message);
+  }
+}
+
 const shiftBy = (direction) => store.move(store.selected, direction * Math.abs(Number(find('.shift').value) || 0));
 
 const actions = {
@@ -321,6 +344,7 @@ function wire() {
   document.addEventListener('change', (event) => {
     if (event.target.matches('[data-change-sound]') && event.target.value) store.updateSelected({ sound: event.target.value });
   });
+  find('[name=theme]').addEventListener('change', (event) => changeTheme(event.target.value));
   document.addEventListener('mouseover', (event) => highlightFromRow(event, true));
   document.addEventListener('mouseout', (event) => highlightFromRow(event, false));
   window.addEventListener('beforeunload', (event) => { if (store.isDirty) event.preventDefault(); });
@@ -339,4 +363,6 @@ async function start() {
   setTimeout(poll, POLL_MS);
 }
 
+applyTheme(document.documentElement.dataset.theme);
+drawThemeChoice();
 start();

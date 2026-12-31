@@ -27,6 +27,7 @@ Then open http://localhost:5000 and sign in as `admin` / `bugleboy`. Those crede
 - **The touchscreen needs no password.** Every other device has to sign in. With no `ADMIN_PASSWORD` set, remote access is closed and only the touchscreen works.
 - **Playing a sound on the main screen plays it at camp**, wherever the page is open. Listening in the computer editor plays on your own computer.
 - **Replacing a sound keeps the original.** Uploads are converted to MP3 and can be matched to the volume of the sound they replace. "Put original back" undoes it.
+- **Themes:** Daylight, Modern YMCA and Classic camp. Pick one under Edit schedule on the touchscreen, or in the top bar of the computer editor. The choice applies to both.
 - **Two people editing:** the second save is refused rather than overwriting the first.
 
 ## Raspberry Pi Installation
@@ -65,7 +66,7 @@ Everything changed through the app is stored in `data/`, which is not in git and
 |------|----------|
 | `data/schedules/` | Schedules, copied from `schedules/` the first time the app runs |
 | `data/sounds/` | Replaced and added sounds |
-| `data/settings.json` | The schedule in use, and which sounds are replaced |
+| `data/settings.json` | The schedule in use, the theme, and which sounds are replaced |
 | `data/analysis.json` | Cached lengths and waveforms, safe to delete |
 
 Back up this folder to keep a camp's changes. Editing `schedules/` in the repo only affects new installs.

@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { nowMinutes, nowSeconds, syncClock } from '../clock.js';
 import { nextCall } from '../schedule.js';
 import { frameColors } from '../sky.js';
+import { applyTheme } from '../themes.js';
 import { formatLength, formatTime, formatWait, padTwo, periodOf } from '../time.js';
 import { editView, timeReadout } from './edit-view.js';
 import { mainView } from './main-view.js';
@@ -23,7 +24,7 @@ function header() {
   const isEditing = state.view === 'edit';
   return `<header><p class="clock"><b data-tick="clock"></b><span data-tick="seconds"></span></p>
     <p class="title">${isEditing ? 'Edit schedule' : 'BugleBoy'}</p>
-    <div class="nav">${isEditing ? '<button class="advanced" data-action="advanced">Advanced</button>' : ''}
+    <div class="nav">${isEditing ? '<button class="outlined" data-action="theme">Theme</button><button class="outlined" data-action="advanced">Advanced</button>' : ''}
       <button data-action="${isEditing ? 'done' : 'edit'}">${isEditing ? 'Done' : 'Edit schedule'}</button></div></header>`;
 }
 
@@ -117,9 +118,10 @@ export function applyStatus(status) {
   state.status = status;
   syncClock(status.seconds);
   if (status.playing) playingSince = performance.now() - status.playing.elapsed * 1000;
+  const isRepainted = applyTheme(status.theme);
   const isChanged = ['enabled', 'inUse', 'problem'].some((field) => previous[field] !== status[field])
     || previous.playing?.sound !== status.playing?.sound;
-  if (isChanged || wasOffline) renderWhenIdle();
+  if (isChanged || isRepainted || wasOffline) renderWhenIdle();
 }
 
 export async function loadLibrary() {

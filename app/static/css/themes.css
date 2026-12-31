@@ -1,0 +1,80 @@
+:root[data-theme="ymca"] {
+  --dark: #231f20;
+  --red: #a92b31;
+  --blue: #0060af;
+  --accent: #5c2e91;
+  --accent-hover: #431f6d;
+  --backdrop: rgba(67, 31, 109, .7);
+  --option: #e9e4f0;
+  --keyboard: #cfc3de;
+  --muted-row: #dcdcde;
+  --on-muted-row: #414042;
+  --soft: #58595b;
+  --page: #f1eef5;
+  --tint: #efebf5;
+  --hover: #dfd6ea;
+  --line: #cfc6da;
+  --faint-line: #e9e4f0;
+  --selected: #e3f4fc;
+  --amber: #fee3ae;
+  --in-use: #006b6b;
+  --on-in-use: #fff;
+  --wave: #00aeef;
+  --drop-edge: #b9a6d1;
+  --bar: #5c2e91;
+  --bar-text: #e3d6f2;
+  --bar-alert: #ffd3ca;
+  --bar-button: #7446a8;
+  --bar-hover: #8a5fba;
+  --bar-save: #fcaf17;
+  --bar-save-hover: #fdc558;
+}
+
+:root[data-theme="classic"] {
+  --dark: #10261a;
+  --red: #b3121f;
+  --blue: #2f6847;
+  --accent: #17402a;
+  --accent-hover: #245539;
+  --backdrop: rgba(16, 38, 26, .72);
+  --option: #d3d7d4;
+  --keyboard: #a9aeab;
+  --muted-row: #c3c8c5;
+  --on-muted-row: #2c3831;
+  --soft: #4b5650;
+  --page: #c3c8c5;
+  --tint: #e6e9e7;
+  --hover: #d3d9d5;
+  --line: #b4bbb7;
+  --faint-line: #dfe3e0;
+  --selected: #dcebe1;
+  --amber: #f6dcd8;
+  --in-use: #17402a;
+  --on-in-use: #fff;
+  --wave: #949a97;
+  --drop-edge: #949a97;
+  --bar: #17402a;
+  --bar-text: #cbd3ce;
+  --bar-alert: #ffd0ca;
+  --bar-button: #2f6847;
+  --bar-hover: #3a7351;
+  --bar-save: #fff;
+  --bar-save-hover: #d3d9d5;
+}
+
+/* --- Classic camp: edges and backgrounds --- */
+
+[data-theme="classic"] #app:not(.muted) .switch { background: #0f2e1d; color: var(--white); }
+[data-theme="classic"] #app:not(.muted) .stop:not(:disabled) { box-shadow: inset 0 0 0 2px var(--white); }
+[data-theme="classic"] .flag, [data-theme="classic"] .pin:not(.hovered) button { box-shadow: 0 0 0 1px var(--wave); }
+
+[data-theme="classic"] .files .danger { background: var(--white); }
+
+/* --- Classic camp: red triangle on the next call --- */
+
+[data-theme="classic"] .upcoming { padding-left: 54px; }
+[data-theme="classic"] .upcoming::before,
+[data-theme="classic"] #app:not(.muted) .is-next::after { content: ""; background: var(--red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+[data-theme="classic"] .upcoming::before { position: absolute; top: 24px; left: 16px; width: 28px; height: 25px; }
+[data-theme="classic"] #app:not(.muted) .is-next { background: var(--white); color: var(--dark); box-shadow: inset 0 0 0 3px var(--red); }
+[data-theme="classic"] #app:not(.muted) .is-next::after { flex: none; width: 15px; height: 13px; margin-left: auto; }

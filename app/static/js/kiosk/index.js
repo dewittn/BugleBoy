@@ -1,3 +1,4 @@
+import { applyTheme } from '../themes.js';
 import { wireActions } from './actions.js';
 import { poll, render, tick, wireScreen } from './screen.js';
 
@@ -9,6 +10,7 @@ async function keepPolling() {
   setTimeout(keepPolling, POLL_MS);
 }
 
+applyTheme(document.documentElement.dataset.theme);
 wireScreen();
 wireActions();
 render();

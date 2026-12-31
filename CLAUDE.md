@@ -30,7 +30,7 @@ The app is at `http://localhost:5000` (admin/bugleboy in development).
 ## Architecture
 
 - `app/models.py` - schedules on disk, validation, revisions
-- `app/settings.py` - schedule in use and custom sounds (`data/settings.json`)
+- `app/settings.py` - schedule in use, theme and custom sounds (`data/settings.json`)
 - `app/access.py` - the touchscreen is recognized by a loopback address and a localhost host name. Everything else needs the password
 - `app/services/scheduler.py` - checks the time every second and plays calls
 - `app/services/sounds.py` - shipped sounds in `sounds/` plus replacements in `data/sounds/`
@@ -40,11 +40,14 @@ The app is at `http://localhost:5000` (admin/bugleboy in development).
 
 `data/` holds everything changed at runtime and is excluded from git and deploys. `schedules/` and `sounds/` only seed a new install. If a shipped recording changes, regenerate its entry in `sounds/analysis.json`, which is keyed by the file's SHA-1.
 
+**Themes:** `themes.js` holds the colors that follow the time of day, and `themes.css` holds the rest. Daylight's CSS values are the defaults in the other stylesheets. A new theme needs an entry in both files and its name in `THEMES` in `app/settings.py`. Everywhere else, use the CSS variables, not fixed colors. In Classic camp, red goes only on white or as a solid fill, because red on green can't be read. A theme change doesn't change `version`, so it never discards someone's undo history.
+
 Both interfaces poll `GET /api/status` and reload `GET /api/library` when its `version` changes. Saving a schedule sends the `revision` it was loaded with, and a mismatch returns 409.
 
 | Endpoint | Purpose |
 |----------|---------|
 | `POST /api/toggle` | Flip bugles, or set them with `{"enabled": bool}` |
+| `PUT /api/theme` | Change the theme on both interfaces, with `{"theme": "classic"}` |
 | `POST /api/play/<sound>`, `POST /api/stop` | Play or stop at camp |
 | `PUT`, `DELETE /api/schedules/<name>` | Save or delete a schedule |
 | `POST /api/schedules/<name>/use` | Put a schedule in use |
